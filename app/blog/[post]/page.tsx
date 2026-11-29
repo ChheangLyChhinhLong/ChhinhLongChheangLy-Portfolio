@@ -12,7 +12,7 @@ import SharePost from "../../components/shared/SharePost";
 import FeaturedPosts from "../../components/pages/FeaturedPosts";
 import { Slide } from "../../animation/Slide";
 import { urlFor } from "@/lib/sanity.image";
-import PayWayWidget from "@/app/components/widgets/PayWayWidget";
+import KHQRWidget from "@/app/components/widgets/KHQRWidget";
 import Comments from "@/app/components/shared/Comments";
 import { HiCalendar, HiChat } from "react-icons/hi";
 import { sanityFetch } from "@/lib/sanity.client";
@@ -22,7 +22,6 @@ import { brandName, siteUrl } from "../../data/site";
 import ReadingProgress from "../../components/shared/ReadingProgress";
 import { siteConfig } from "@/lib/env";
 import { getAllPublishedBlogPosts, getFeaturedBlogPosts } from "@/lib/blog-posts";
-import { paywayConfig } from "@/lib/server-env";
 
 type Props = {
   params: {
@@ -291,15 +290,10 @@ export default async function Post({ params }: Props) {
         </h3>
         <p className="mb-6 max-w-xl text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
           If this article helped, you can support the next experiment with a
-          secure ABA PayWay transfer.
+          secure KHQR payment.
         </p>
         <div className="max-w-sm">
-          <PayWayWidget
-            baseUrl={paywayConfig.baseUrl}
-            khrCode={paywayConfig.khrCode}
-            usdCode={paywayConfig.usdCode}
-            compact
-          />
+          <KHQRWidget compact />
         </div>
       </section>
     </main>
