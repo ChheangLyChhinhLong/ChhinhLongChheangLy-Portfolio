@@ -31,6 +31,7 @@ export default async function About() {
     query: profileQuery,
     tags: ["profile"],
   });
+  const profileImage = profile?.profileImage;
   const resumeUrl = profile?.resumeURL || siteConfig.resumeUrl;
   const resumeDownloadUrl = resumeUrl ? `${resumeUrl}${resumeUrl.includes("?") ? "&" : "?"}dl=${encodeURIComponent(profile?.fullName || fullName)}-resume.pdf` : "#";
 
@@ -61,16 +62,16 @@ export default async function About() {
           <aside className="order-none flex flex-col gap-y-8 lg:order-1 lg:justify-self-center">
             <Slide delay={0.1}>
               <div className="glass sticky top-8 rounded-[32px] p-4">
-                {profile?.profileImage.image ? (
+                {profileImage?.image ? (
                   <Image
                     className="mb-4 aspect-square h-auto w-full rounded-[24px] bg-top object-cover"
-                    src={profile?.profileImage.image}
+                    src={profileImage.image}
                     width={400}
                     height={400}
                     quality={100}
-                    alt={profile?.profileImage.alt}
+                    alt={profileImage.alt ?? `${profile?.fullName ?? fullName}'s profile`}
                     placeholder="blur"
-                    blurDataURL={profile?.profileImage.lqip}
+                    blurDataURL={profileImage.lqip}
                     priority
                   />
                 ) : (
