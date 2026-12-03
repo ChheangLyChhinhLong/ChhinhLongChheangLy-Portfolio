@@ -19,20 +19,20 @@ export interface QuizValueProps {
 
 export type ProfileType = {
   _id: string;
-  fullName: string;
-  headline: string;
-  profileImage: {
-    image: string;
-    lqip: string;
-    alt: string;
-  };
-  shortBio: string;
-  email: string;
-  fullBio: PortableTextBlock[];
-  location: string;
-  resumeURL: string;
-  og: string;
-  usage: PortableTextBlock[];
+  fullName?: string;
+  headline?: string;
+  profileImage?: {
+    image?: string;
+    lqip?: string;
+    alt?: string;
+  } | null;
+  shortBio?: string;
+  email?: string;
+  fullBio?: PortableTextBlock[];
+  location?: string;
+  resumeURL?: string;
+  og?: string;
+  usage?: PortableTextBlock[];
 };
 
 export type JobType = {
@@ -121,6 +121,8 @@ export type PhotoType = {
   location?: string;
   takenAt?: string;
   featured: boolean;
+  category?: "Workshops" | "Academic & University" | "Projects & Demos" | "Certificates";
+  description?: string;
   imageUrl: string;
   blurDataURL?: string;
   dimensions?: {

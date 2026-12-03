@@ -12,7 +12,7 @@ import SharePost from "../../components/shared/SharePost";
 import FeaturedPosts from "../../components/pages/FeaturedPosts";
 import { Slide } from "../../animation/Slide";
 import { urlFor } from "@/lib/sanity.image";
-import PayWayWidget from "@/app/components/widgets/PayWayWidget";
+import KHQRWidget from "@/app/components/widgets/KHQRWidget";
 import Comments from "@/app/components/shared/Comments";
 import { HiCalendar, HiChat } from "react-icons/hi";
 import { sanityFetch } from "@/lib/sanity.client";
@@ -21,8 +21,7 @@ import PageHeading from "@/app/components/shared/PageHeading";
 import { brandName, siteUrl } from "../../data/site";
 import ReadingProgress from "../../components/shared/ReadingProgress";
 import { siteConfig } from "@/lib/env";
-import { getFeaturedBlogPosts } from "@/lib/blog-posts";
-import { paywayConfig } from "@/lib/server-env";
+import { getAllPublishedBlogPosts, getFeaturedBlogPosts } from "@/lib/blog-posts";
 
 type Props = {
   params: {
@@ -85,13 +84,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function Post({ params }: Props) {
   const slug = params.post;
-  const [post, featuredPosts] = await Promise.all([
+  const [post, featuredPosts, allPosts] = await Promise.all([
     sanityFetch<PostType>({
       query: singlePostQuery,
       tags: ["Post"],
       qParams: { slug },
     }),
     getFeaturedBlogPosts(),
+    getAllPublishedBlogPosts(),
   ]);
 
   if (!post) {
@@ -99,6 +99,9 @@ export default async function Post({ params }: Props) {
   }
 
   const words = toPlainText(post.body);
+  const currentIndex = allPosts.findIndex((item) => item.slug === post.slug);
+  const previousPost = currentIndex >= 0 ? allPosts[currentIndex + 1] : undefined;
+  const nextPost = currentIndex > 0 ? allPosts[currentIndex - 1] : undefined;
   const headings = post.body.filter((block) => block.style === "h2" || block.style === "h3") as Array<{ _key?: string; children?: Array<{ text?: string }> }>;
 
   return (
@@ -143,6 +146,7 @@ export default async function Post({ params }: Props) {
                 <BiSolidTime />
                 <div className="">{readTime(words)}</div>
               </div>
+              {post._updatedAt && post._updatedAt !== post._createdAt ? <div className="text-xs">Updated {formatDate(post._updatedAt)}</div> : null}
             </div>
 
             <PageHeading title={post.title} description={post.description} />
@@ -247,6 +251,29 @@ export default async function Post({ params }: Props) {
         </Slide>
       </article>
 
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BlogPosting",
+            headline: post.title,
+            description: post.description,
+            image: post.coverImage?.image || fallbackImage,
+            datePublished: post.date || post._createdAt,
+            dateModified: post._updatedAt || post.date || post._createdAt,
+            author: { "@type": "Person", name: post.author.name },
+            mainEntityOfPage: `${siteUrl}/blog/${post.slug}`,
+            keywords: post.tags,
+          }),
+        }}
+      />
+
+      {(previousPost || nextPost) && <nav className="mt-10 grid gap-4 sm:grid-cols-2" aria-label="Article navigation">
+        {previousPost ? <Link href={`/blog/${previousPost.slug}`} className="glass group rounded-[24px] p-5 transition hover:-translate-y-1"><p className="text-xs font-bold uppercase tracking-[0.16em] text-zinc-400">Previous article</p><p className="mt-3 font-incognito text-xl font-semibold tracking-tight group-hover:text-indigo-500">{previousPost.title}</p></Link> : <span />}
+        {nextPost ? <Link href={`/blog/${nextPost.slug}`} className="glass group rounded-[24px] p-5 text-left transition hover:-translate-y-1 sm:text-right"><p className="text-xs font-bold uppercase tracking-[0.16em] text-zinc-400">Next article</p><p className="mt-3 font-incognito text-xl font-semibold tracking-tight group-hover:text-indigo-500">{nextPost.title}</p></Link> : null}
+      </nav>}
+
       <section
         id="comments"
         className="glass mt-10 max-w-3xl rounded-[30px] p-6 lg:p-10"
@@ -263,15 +290,10 @@ export default async function Post({ params }: Props) {
         </h3>
         <p className="mb-6 max-w-xl text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
           If this article helped, you can support the next experiment with a
-          secure ABA PayWay transfer.
+          secure KHQR payment.
         </p>
         <div className="max-w-sm">
-          <PayWayWidget
-            baseUrl={paywayConfig.baseUrl}
-            khrCode={paywayConfig.khrCode}
-            usdCode={paywayConfig.usdCode}
-            compact
-          />
+          <KHQRWidget compact />
         </div>
       </section>
     </main>

@@ -15,8 +15,40 @@ export default function RefLink({
   target?: HTMLAttributeAnchorTarget;
 }) {
   const hrefValue = String(href);
+  if (!hrefValue || hrefValue === "#" || hrefValue === "undefined") {
+    return (
+      <span className={className}>
+        {children}
+      </span>
+    );
+  }
+
+  if (
+    hrefValue.startsWith("#") ||
+    hrefValue.startsWith("/") ||
+    hrefValue.startsWith("mailto:") ||
+    hrefValue.startsWith("tel:")
+  ) {
+    return (
+      <Link href={hrefValue} target={target} rel="noopener" className={className}>
+        {children}
+      </Link>
+    );
+  }
+
+  let externalUrl: URL;
+  try {
+    externalUrl = new URL(hrefValue);
+  } catch {
+    return (
+      <span className={className}>
+        {children}
+      </span>
+    );
+  }
+
   const referral = encodeURIComponent(new URL(siteUrl).hostname);
-  const separator = hrefValue.includes("?") ? "&" : "?";
+  const separator = externalUrl.search ? "&" : "?";
 
   return (
     <Link

@@ -126,5 +126,4 @@ export const socialConfig = {
   hashnode: socialValue(process.env.NEXT_PUBLIC_SOCIAL_HASHNODE_USERNAME),
   medium: socialValue(process.env.NEXT_PUBLIC_SOCIAL_MEDIUM_USERNAME),
   discord: socialValue(process.env.NEXT_PUBLIC_SOCIAL_DISCORD_USERNAME),
-  payway: socialValue(process.env.NEXT_PUBLIC_SOCIAL_PAYWAY_URL),
 };

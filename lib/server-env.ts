@@ -27,8 +27,11 @@ export const sanityRevalidateSeconds = positiveInteger(
   3600,
 );
 
-export const paywayConfig = {
-  baseUrl: optionalValue(process.env.PAYWAY_BASE_URL),
-  khrCode: optionalValue(process.env.PAYWAY_KHR_CODE),
-  usdCode: optionalValue(process.env.PAYWAY_USD_CODE),
+export const khqrpayConfig = {
+  apiKey: optionalValue(process.env.KHQRPAY_API_KEY),
+  provider: optionalValue(process.env.KHQRPAY_PROVIDER)?.toLowerCase() === "aba"
+    ? ("aba" as const)
+    : ("bakong" as const),
+  webhookUrl: optionalValue(process.env.KHQRPAY_WEBHOOK_URL),
+  webhookSecret: optionalValue(process.env.KHQRPAY_WEBHOOK_SECRET),
 };

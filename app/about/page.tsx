@@ -1,41 +1,46 @@
-import Image from "next/image";
 import { Metadata } from "next";
-import { profileQuery } from "@/lib/sanity.query";
-import type { ProfileType } from "@/types";
 import { PortableText } from "@portabletext/react";
-import { BiEnvelope, BiLinkExternal, BiSolidDownload } from "react-icons/bi";
+import { profileQuery, jobQuery } from "@/lib/sanity.query";
+import type { JobType, ProfileType } from "@/types";
+import { sanityFetch } from "@/lib/sanity.client";
+import { brandName, fullName, siteUrl } from "../data/site";
+import { siteConfig } from "@/lib/env";
+import { Slide } from "../animation/Slide";
 import { CustomPortableText } from "../components/shared/CustomPortableText";
 import Heroes from "../components/pages/Heroes";
 import Usage from "../components/pages/Usage";
-import { Slide } from "../animation/Slide";
-import { sanityFetch } from "@/lib/sanity.client";
-import RefLink from "../components/shared/RefLink";
-import { brandName, fullName, siteUrl } from "../data/site";
-import { siteConfig } from "@/lib/env";
 import SocialLinks from "../components/shared/SocialLinks";
+import AboutHero from "../components/about/AboutHero";
+import ExperienceTimeline from "../components/about/ExperienceTimeline";
+import SkillMatrix from "../components/about/SkillMatrix";
+import Principles from "../components/about/Principles";
+import AboutCta from "../components/about/AboutCta";
 
 export const metadata: Metadata = {
   title: `About | ${brandName}`,
   metadataBase: new URL(`${siteUrl}/about`),
   description: `Learn more about ${fullName}'s skills, experience and technical background`,
-  openGraph: {
-    title: `About | ${brandName}`,
-    url: `${siteUrl}/about`,
-    description: `Learn more about ${fullName}'s skills, experience and technical background`,
-    images: siteConfig.siteOgImage,
-  },
+  openGraph: { title: `About | ${brandName}`, url: `${siteUrl}/about`, description: `Learn more about ${fullName}'s skills, experience and technical background`, images: siteConfig.siteOgImage },
 };
 
 export default async function About() {
-  const profile: ProfileType = await sanityFetch({
+<<<<<<< HEAD
+  const profile: ProfileType | null = await sanityFetch({
     query: profileQuery,
     tags: ["profile"],
   });
+=======
+  const [profile, jobs] = await Promise.all([
+    sanityFetch<ProfileType>({ query: profileQuery, tags: ["profile"] }),
+    sanityFetch<JobType[]>({ query: jobQuery, tags: ["job"] }),
+  ]);
+>>>>>>> 6b35ca4383b633f1bbc4808048fe3324219e5626
   const resumeUrl = profile?.resumeURL || siteConfig.resumeUrl;
   const resumeDownloadUrl = resumeUrl ? `${resumeUrl}${resumeUrl.includes("?") ? "&" : "?"}dl=${encodeURIComponent(profile?.fullName || fullName)}-resume.pdf` : "#";
 
   return (
     <main className="page-shell relative">
+<<<<<<< HEAD
       <div key={profile?._id}>
         <section className="relative grid grid-cols-1 gap-8 lg:grid-cols-custom lg:gap-12">
           <div className="order-2 lg:order-none">
@@ -61,16 +66,16 @@ export default async function About() {
           <aside className="order-none flex flex-col gap-y-8 lg:order-1 lg:justify-self-center">
             <Slide delay={0.1}>
               <div className="glass sticky top-8 rounded-[32px] p-4">
-                {profile?.profileImage.image ? (
+                {profile?.profileImage?.image ? (
                   <Image
                     className="mb-4 aspect-square h-auto w-full rounded-[24px] bg-top object-cover"
-                    src={profile?.profileImage.image}
+                    src={profile.profileImage.image}
                     width={400}
                     height={400}
                     quality={100}
-                    alt={profile?.profileImage.alt}
+                    alt={profile.profileImage.alt || `${profile.fullName || fullName}'s profile`}
                     placeholder="blur"
-                    blurDataURL={profile?.profileImage.lqip}
+                    blurDataURL={profile.profileImage.lqip || undefined}
                     priority
                   />
                 ) : (
@@ -133,6 +138,17 @@ export default async function About() {
         </Slide>
         <Heroes />
       </div>
+=======
+      <AboutHero profile={profile} resumeUrl={resumeUrl} resumeDownloadUrl={resumeDownloadUrl} />
+      <ExperienceTimeline jobs={jobs} />
+      <SkillMatrix />
+      <Principles />
+      <Slide delay={0.08}><section className="mt-24 max-w-3xl" aria-labelledby="story-heading"><p className="eyebrow mb-3">The longer version</p><h2 id="story-heading" className="mb-7 font-incognito text-4xl font-semibold tracking-[-0.05em] sm:text-5xl">A work in progress, by design.</h2><div className="prose prose-zinc max-w-2xl leading-relaxed dark:prose-invert">{profile?.fullBio ? <PortableText value={profile.fullBio} components={CustomPortableText} /> : <p>Every project is another opportunity to learn, simplify, and build something that earns its place in someone&apos;s day.</p>}</div></section></Slide>
+      <Slide delay={0.1}><section className="mt-24" aria-labelledby="social-links-heading"><p className="eyebrow mb-4">Find me online</p><div className="mb-8 max-w-2xl"><h2 id="social-links-heading" className="font-incognito text-4xl font-semibold tracking-[-0.05em] sm:text-5xl">Let&apos;s stay connected.</h2><p className="mt-3 leading-relaxed text-zinc-500 dark:text-zinc-400">Follow the work, read the notes, or reach out through whichever platform feels most natural.</p></div><SocialLinks variant="grid-cards" /></section></Slide>
+      <Slide delay={0.12}><section className="mt-24"><Usage /></section></Slide>
+      <Heroes />
+      <AboutCta />
+>>>>>>> 6b35ca4383b633f1bbc4808048fe3324219e5626
     </main>
   );
 }

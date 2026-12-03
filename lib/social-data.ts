@@ -17,7 +17,6 @@ import {
   SiTiktok,
   SiYoutube,
 } from "react-icons/si";
-import { HiOutlineCreditCard } from "react-icons/hi";
 import { socialConfig } from "@/lib/env";
 
 export type SocialPlatformId =
@@ -36,8 +35,7 @@ export type SocialPlatformId =
   | "devto"
   | "hashnode"
   | "medium"
-  | "discord"
-  | "payway";
+  | "discord";
 
 export type SocialCategory = "primary" | "creator" | "support";
 
@@ -230,16 +228,6 @@ const definitions: SocialDefinition[] = [
     color: "#5865F2",
     glow: "radial-gradient(circle, rgba(88,101,242,0.6), transparent 68%)",
     category: "creator",
-  },
-  {
-    id: "payway",
-    name: "ABA PayWay",
-    username: socialConfig.payway,
-    buildUrl: (username) => `https://link.payway.com.kh/${username}`,
-    icon: HiOutlineCreditCard,
-    color: "#005BAC",
-    glow: "radial-gradient(circle, rgba(0,91,172,0.58), transparent 68%)",
-    category: "support",
   },
 ];
 

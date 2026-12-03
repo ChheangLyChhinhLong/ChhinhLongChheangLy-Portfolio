@@ -6,10 +6,11 @@ import { sanityFetch } from "@/lib/sanity.client";
 import RefLink from "../shared/RefLink";
 
 export default async function Heroes() {
-  const heroes: HeroeType[] = await sanityFetch({
+  const heroes: HeroeType[] | null = await sanityFetch({
     query: heroesQuery,
     tags: ["heroe"],
   });
+  const heroList = heroes ?? [];
 
   return (
     <section className="mt-32 max-w-5xl">
@@ -32,7 +33,7 @@ export default async function Heroes() {
       </Slide>
 
       <ul className="grid lg:grid-cols-4 md:grid-cols-2 grid-cols-1 gap-6 mt-12 tracking-tight">
-        {heroes.map((heroe) => (
+        {heroList.map((heroe) => (
           <li
             key={heroe._id}
             className="flex min-h-[56px] items-center gap-x-2 rounded-2xl border border-zinc-200 bg-zinc-100 px-2 py-1 dark:border-zinc-800 dark:bg-primary-bg"

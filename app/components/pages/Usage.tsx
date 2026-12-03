@@ -5,7 +5,7 @@ import { CustomPortableTextFavicon } from "../shared/CustomPortableTextFavicon";
 import { sanityFetch } from "@/lib/sanity.client";
 
 export default async function Usage() {
-  const profile: ProfileType = await sanityFetch({
+  const profile: ProfileType | null = await sanityFetch({
     query: profileQuery,
     tags: ["profile"],
   });
@@ -19,10 +19,12 @@ export default async function Usage() {
           to.
         </p>
       </div>
-      <PortableText
-        value={profile?.usage}
-        components={CustomPortableTextFavicon}
-      />
+      {profile?.usage ? (
+        <PortableText
+          value={profile.usage}
+          components={CustomPortableTextFavicon}
+        />
+      ) : null}
     </section>
   );
 }
