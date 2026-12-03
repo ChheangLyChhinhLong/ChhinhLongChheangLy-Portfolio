@@ -1,5 +1,7 @@
+import Image from "next/image";
 import { Metadata } from "next";
 import { PortableText } from "@portabletext/react";
+import { BiEnvelope, BiLinkExternal, BiSolidDownload } from "react-icons/bi";
 import { profileQuery, jobQuery } from "@/lib/sanity.query";
 import type { JobType, ProfileType } from "@/types";
 import { sanityFetch } from "@/lib/sanity.client";
@@ -15,6 +17,7 @@ import ExperienceTimeline from "../components/about/ExperienceTimeline";
 import SkillMatrix from "../components/about/SkillMatrix";
 import Principles from "../components/about/Principles";
 import AboutCta from "../components/about/AboutCta";
+import RefLink from "../components/shared/RefLink";
 
 export const metadata: Metadata = {
   title: `About | ${brandName}`,
