@@ -44,7 +44,11 @@ function ThemeButton() {
       type="button"
       className="atlas-theme-button"
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-      aria-label={`Switch to ${resolvedTheme === "dark" ? "light" : "dark"} theme`}
+      aria-label={
+        mounted
+          ? `Switch to ${resolvedTheme === "dark" ? "light" : "dark"} theme`
+          : "Change color theme"
+      }
     >
       {mounted && resolvedTheme === "dark" ? <BiSun aria-hidden="true" /> : <BiMoon aria-hidden="true" />}
       <span>{mounted && resolvedTheme === "dark" ? "Day mode" : "Night mode"}</span>
@@ -324,16 +328,19 @@ export default function SiteFrame({ children }: { children: React.ReactNode }) {
               <BiChevronRight aria-hidden="true" />
               <span>{activeTitle}</span>
             </div>
-            <button
-              type="button"
-              onClick={() => setCommandOpen(true)}
-              className="atlas-theme-button"
-              aria-label="Search pages and journal notes"
-            >
-              <BiCommand aria-hidden="true" />
-              <span>Search the atlas</span>
-              <kbd className="atlas-mono text-[10px] opacity-60">⌘K</kbd>
-            </button>
+            <div className="atlas-topline-actions">
+              <ThemeButton />
+              <button
+                type="button"
+                onClick={() => setCommandOpen(true)}
+                className="atlas-theme-button"
+                aria-label="Search pages and journal notes"
+              >
+                <BiCommand aria-hidden="true" />
+                <span>Search the atlas</span>
+                <kbd className="atlas-mono text-[10px] opacity-60">⌘K</kbd>
+              </button>
+            </div>
           </div>
           <div key={pathname} id="atlas-content" className="atlas-page-transition">
             {children}
