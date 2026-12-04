@@ -2,7 +2,7 @@ import { BiCodeAlt, BiData, BiServer, BiWrench } from "react-icons/bi";
 
 const skillGroups = [
   { title: "Frontend", icon: BiCodeAlt, level: 88, skills: ["React", "Next.js", "TypeScript", "HTML5", "CSS3", "Tailwind CSS"] },
-  { title: "Backend & API", icon: BiServer, level: 80, skills: ["Node.js", "Express", "Python", "REST APIs", "Telegram bots"] },
+  { title: "Backend & API", icon: BiServer, level: 80, skills: ["Node.js", "Express", "Python", "REST APIs"] },
   { title: "Databases & architecture", icon: BiData, level: 76, skills: ["PostgreSQL", "MySQL", "PK / FK", "Normalization", "DFD modeling"] },
   { title: "Tools & workflow", icon: BiWrench, level: 86, skills: ["VS Code", "Git / GitHub", "Postman", "Vercel", "Sanity"] },
 ];

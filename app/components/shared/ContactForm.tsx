@@ -1,39 +1,37 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { BiCheckCircle, BiLoaderAlt, BiSend } from "react-icons/bi";
+import { BiCheckCircle, BiSend } from "react-icons/bi";
+import { useSocialProfile } from "@/app/providers";
 
-const initialForm = { name: "", email: "", subject: "", message: "", website: "" };
+const initialForm = { name: "", email: "", subject: "", message: "" };
 
 export default function ContactForm() {
   const [form, setForm] = useState(initialForm);
-  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "ready" | "error">("idle");
   const [error, setError] = useState("");
+  const { email: destinationEmail } = useSocialProfile();
 
   const update = (field: keyof typeof initialForm, value: string) => {
     setForm((current) => ({ ...current, [field]: value }));
-    if (status === "error") setStatus("idle");
+    if (status !== "idle") setStatus("idle");
+    if (status === "error") setError("");
   };
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setStatus("loading");
     setError("");
 
-    try {
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
-      });
-      const result = (await response.json()) as { error?: string };
-      if (!response.ok) throw new Error(result.error || "Something went wrong.");
-      setForm(initialForm);
-      setStatus("success");
-    } catch (submissionError) {
-      setError(submissionError instanceof Error ? submissionError.message : "Something went wrong.");
+    if (!destinationEmail) {
+      setError("Add an email address to the Studio Profile before sending a message.");
       setStatus("error");
+      return;
     }
+
+    const subject = `${form.subject} — ${form.name}`;
+    const body = `Name: ${form.name}\nEmail: ${form.email}\n\n${form.message}`;
+    window.location.href = `mailto:${destinationEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    setStatus("ready");
   }
 
   return (
@@ -44,13 +42,12 @@ export default function ContactForm() {
       </div>
       <label className="field-label mt-5">Subject<input className="studio-control" required maxLength={140} value={form.subject} onChange={(event) => update("subject", event.target.value)} placeholder="A project, collaboration, or hello" /></label>
       <label className="field-label mt-5">Message<textarea className="studio-control" required maxLength={4000} rows={6} value={form.message} onChange={(event) => update("message", event.target.value)} placeholder="Tell me a little about what you are building..." /></label>
-      <input tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" value={form.website} onChange={(event) => update("website", event.target.value)} name="website" />
       <div className="mt-6 flex flex-wrap items-center gap-4">
-        <button type="submit" disabled={status === "loading"} className="ios-button-primary disabled:cursor-wait disabled:opacity-70">
-          {status === "loading" ? <BiLoaderAlt className="animate-spin text-lg" /> : <BiSend className="text-lg" />}
-          {status === "loading" ? "Sending..." : "Send message"}
+        <button type="submit" className="ios-button-primary">
+          <BiSend className="text-lg" />
+          Open email app
         </button>
-        {status === "success" && <p className="flex items-center gap-2 text-sm text-emerald-600 dark:text-emerald-400" role="status"><BiCheckCircle className="text-lg" /> Message sent. I&apos;ll be in touch soon.</p>}
+        {status === "ready" && <p className="flex items-center gap-2 text-sm text-emerald-600 dark:text-emerald-400" role="status"><BiCheckCircle className="text-lg" /> Your email app should open with the message ready to send.</p>}
         {status === "error" && <p className="text-sm text-rose-600 dark:text-rose-400" role="alert">{error}</p>}
       </div>
     </form>
