@@ -105,7 +105,7 @@ export default async function Post({ params }: Props) {
   const headings = post.body.filter((block) => block.style === "h2" || block.style === "h3") as Array<{ _key?: string; children?: Array<{ text?: string }> }>;
 
   return (
-    <main className="page-shell">
+    <main className="studio-page">
       <ReadingProgress />
       <header>
         <Slide className="glass relative flex items-center gap-x-2 rounded-full px-5 py-3 text-sm">

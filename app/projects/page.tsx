@@ -20,12 +20,15 @@ export default async function Project() {
   const projects: ProjectType[] = await sanityFetch({ query: projectsQuery, tags: ["project"] });
 
   return (
-    <main className="page-shell">
-      <section className="mb-12 max-w-3xl"><p className="eyebrow mb-4">The project archive</p><h1 className="font-incognito text-5xl font-semibold leading-[0.96] tracking-[-0.06em] sm:text-7xl">Featured work &amp; experiments.</h1><p className="mt-6 max-w-2xl text-base leading-relaxed text-zinc-500 dark:text-zinc-400 sm:text-lg">A hands-on collection of products, interfaces, backend systems, database explorations, and open-source utilities. Search the work by name or technology.</p></section>
+    <main className="studio-page">
+      <section className="studio-page-heading">
+        <div><p className="mb-5 text-sm font-bold text-[#3157d9]">Selected archive / 2026</p><h1>Built work,<br />not just plans.</h1></div>
+        <div className="studio-rail"><p className="text-sm leading-relaxed">Products, interfaces, backend systems, and open experiments. Filter the archive by discipline or search by technology.</p></div>
+      </section>
       <Slide delay={0.1}>
-        {projects.length > 0 ? <ProjectExplorer projects={projects} /> : <div className="glass rounded-[28px] p-10 text-center text-zinc-500">Projects will appear here soon.</div>}
+        {projects.length > 0 ? <ProjectExplorer projects={projects} /> : <div className="studio-rule-cell p-10 text-center text-zinc-500">No projects are published yet.</div>}
       </Slide>
-      <section className="mt-24 flex flex-col items-start justify-between gap-6 rounded-[30px] border border-indigo-500/15 bg-indigo-500/[0.07] p-6 sm:p-9 md:flex-row md:items-center"><div><p className="eyebrow mb-3">Build something specific</p><h2 className="font-incognito text-3xl font-semibold tracking-[-0.045em] sm:text-4xl">Have a project in mind?</h2><p className="mt-3 max-w-xl text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">Let&apos;s talk through the problem, the constraints, and the useful version of the idea.</p></div><Link href="/contact" className="ios-button-primary shrink-0"><BiMailSend /> Contact me <BiArrowToRight /></Link></section>
+      <section className="mt-24 grid border-y border-[var(--studio-line)] py-8 md:grid-cols-[1fr_auto] md:items-center"><div><p className="mb-3 text-sm font-bold text-[#f05a3c]">Next build</p><h2 className="font-incognito text-4xl font-bold tracking-[-0.055em] sm:text-6xl">Have a useful problem?</h2></div><Link href="/contact" className="studio-button primary mt-6 md:mt-0"><BiMailSend /> Start a conversation <BiArrowToRight /></Link></section>
     </main>
   );
 }

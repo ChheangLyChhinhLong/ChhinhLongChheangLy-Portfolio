@@ -36,17 +36,20 @@ export default async function About() {
   const resumeDownloadUrl = resumeUrl ? `${resumeUrl}${resumeUrl.includes("?") ? "&" : "?"}dl=${encodeURIComponent(profile?.fullName || fullName)}-resume.pdf` : "#";
 
   return (
-    <main className="page-shell relative">
+    <main className="studio-page relative">
       <div key={profile?._id}>
-        <section className="relative grid grid-cols-1 gap-8 lg:grid-cols-custom lg:gap-12">
-          <div className="order-2 lg:order-none">
-            <Slide>
-              <p className="eyebrow mb-5">A little context</p>
-              <h1 className="mb-8 basis-1/2 font-incognito text-4xl font-semibold leading-tight tracking-[-0.04em] sm:text-6xl">
-                I&apos;m {profile?.fullName ?? fullName}. I live in {profile?.location ?? "the cloud"}, where I build the future.
-              </h1>
-
-              <div className="prose prose-zinc max-w-2xl leading-relaxed dark:prose-invert">
+        <section className="studio-page-heading">
+          <div>
+            <p className="mb-5 text-sm font-bold text-[#3157d9]">About / profile</p>
+            <h1>Curious mind,<br />practical builder.</h1>
+          </div>
+          <div className="studio-rail">
+            <p>I&apos;m {profile?.fullName ?? fullName}, based in {profile?.location ?? "Cambodia"}.</p>
+          </div>
+        </section>
+        <section className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr]">
+          <Slide>
+            <div className="prose prose-zinc max-w-2xl text-lg leading-relaxed text-[var(--studio-muted)] dark:prose-invert">
                 {profile?.fullBio ? (
                   <PortableText
                     value={profile?.fullBio}
@@ -55,16 +58,14 @@ export default async function About() {
                 ) : (
                   "Your bio information will show up here"
                 )}
-              </div>
-            </Slide>
-          </div>
-
-          <aside className="order-none flex flex-col gap-y-8 lg:order-1 lg:justify-self-center">
+            </div>
+          </Slide>
+          <aside className="studio-rule-grid h-fit" style={{ gridTemplateColumns: "1fr" }}>
             <Slide delay={0.1}>
-              <div className="glass sticky top-8 rounded-[32px] p-4">
+              <div className="studio-rule-cell p-4">
                 {profileImage?.image ? (
                   <Image
-                    className="mb-4 aspect-square h-auto w-full rounded-[24px] bg-top object-cover"
+                    className="mb-4 aspect-[4/5] h-auto w-full object-cover grayscale-[15%]"
                     src={profileImage.image}
                     width={400}
                     height={400}

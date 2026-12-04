@@ -1,6 +1,6 @@
 export default function Loading() {
   return (
-    <div className="page-shell max-w-3xl">
+    <div className="studio-page max-w-6xl" aria-busy="true">
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <span className="h-11 w-full animate-pulse rounded-2xl bg-zinc-200 dark:bg-primary-bg sm:w-52"></span>
         <div className="grid grid-cols-2 items-center gap-2">

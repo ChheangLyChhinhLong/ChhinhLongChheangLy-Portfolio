@@ -27,11 +27,11 @@ export default async function Photos() {
   });
 
   return (
-    <main className="page-shell">
-      <PageHeading
-        title="Event & Workshop Gallery"
-        description="A visual archive of academic milestones, workshops, technical activities, and project showcases. Filter the moments, then bring any frame forward."
-      />
+    <main className="studio-page">
+      <section className="studio-page-heading">
+        <div><p className="mb-5 text-sm font-bold text-[#3157d9]">Photo index / 2026</p><h1>People,<br />places &amp; work.</h1></div>
+        <div className="studio-rail"><p>An archive of academic milestones, workshops, technical activities, and project showcases.</p></div>
+      </section>
       <section className="my-6 sm:my-8" aria-label="Photo gallery">
         {photos.length > 0 ? (
           <PhotoGallery photos={photos} />

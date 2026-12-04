@@ -23,8 +23,11 @@ export default async function Blog() {
   ]);
 
   return (
-    <main className="page-shell">
-      <PageHeading title="Journal & Writing" description="Notes from the intersection of product, code, and the small details that make digital experiences feel alive."><div className="flex flex-wrap items-center gap-3"><Social type="publication" /><Link href="/api/rss" className="ios-button glass" target="_blank" rel="noreferrer"><BiRss /> RSS feed</Link></div></PageHeading>
+    <main className="studio-page">
+      <section className="studio-page-heading">
+        <div><p className="mb-5 text-sm font-bold text-[#3157d9]">Journal / field notes</p><h1>Ideas in<br />working form.</h1></div>
+        <div className="studio-rail"><p className="mb-5">Notes on product craft, software systems, and the details that make interfaces easier to trust.</p><div className="flex flex-wrap items-center gap-3"><Social type="publication" /><Link href="/api/rss" className="studio-button" target="_blank" rel="noreferrer"><BiRss /> RSS feed</Link></div></div>
+      </section>
       <FeaturedPosts posts={featuredPosts} />
       <JournalExplorer posts={posts} />
     </main>

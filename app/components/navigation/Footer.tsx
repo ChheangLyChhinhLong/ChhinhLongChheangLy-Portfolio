@@ -16,7 +16,7 @@ export default function Footer() {
   useEffect(() => setYear(new Date().getFullYear()), []);
   return (
     <footer className="relative mt-28 px-4 pb-5 md:px-8 lg:mt-36 lg:pb-8">
-      <div className="mx-auto max-w-[1440px] border-t border-black/20 pt-8 dark:border-white/20">
+      <div className="mx-auto max-w-[1440px] border-t border-[var(--studio-line)] pt-8">
         <div className="grid gap-10 border-b border-black/20 pb-10 dark:border-white/20 lg:grid-cols-[1.35fr_0.65fr]">
           <section>
             <Logo className="mb-8" />

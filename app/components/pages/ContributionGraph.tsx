@@ -8,6 +8,7 @@ import { getGitHubYears } from "@/app/utils/calculate-years";
 import EmptyState from "../shared/EmptyState";
 import { IoIosAnalytics } from "react-icons/io";
 import { siteConfig } from "@/lib/env";
+import { useSocialProfile } from "@/app/providers";
 
 export default function ContributionGraph() {
   const [calendarYear, setCalendarYear] = useState<number | undefined>(
@@ -19,6 +20,7 @@ export default function ContributionGraph() {
   );
   const scheme =
     theme === "light" ? "light" : theme === "dark" ? "dark" : systemTheme;
+  const { links } = useSocialProfile();
 
   // Set theme only after rendering to avoid mismatch between client and server
   // https://github.com/vercel/next.js/issues/10608#issuecomment-589073831
@@ -27,7 +29,11 @@ export default function ContributionGraph() {
   }, [scheme]);
 
   const today = new Date().getFullYear();
-  const username = siteConfig.githubUsername;
+  const githubProfile = links.find((link) => link.platform === "github")?.username?.trim();
+  const username = githubProfile
+    ?.replace(/^https?:\/\/(?:www\.)?github\.com\//i, "")
+    .replace(/^@/, "")
+    .split(/[/?#]/)[0];
   const joinYear = siteConfig.githubJoinYear;
   const years = getGitHubYears(joinYear);
 
@@ -36,7 +42,7 @@ export default function ContributionGraph() {
       <EmptyState
         icon={<IoIosAnalytics />}
         title="Unable to load Contribution Graph"
-        message="We could not find any GitHub credentials added to the .env file. To display the graph, provide your username and the year you joined GitHub"
+        message="Add your GitHub profile in the Studio Profile document and set the year you joined GitHub in the environment to display this graph."
       />
     );
 

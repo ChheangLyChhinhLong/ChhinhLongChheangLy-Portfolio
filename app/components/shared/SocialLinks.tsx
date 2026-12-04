@@ -6,6 +6,7 @@ import {
   getSocialLinks,
   type SocialPlatformId,
 } from "@/lib/social-data";
+import { useSocialProfile } from "@/app/providers";
 
 export type SocialLinksVariant =
   | "floating-bar"
@@ -36,9 +37,10 @@ export default function SocialLinks({
   showExtensions = variant === "grid-cards",
   className,
 }: SocialLinksProps) {
+  const { links: profileLinks, email } = useSocialProfile();
   const selectedPlatforms =
     platforms ?? (variant === "floating-bar" ? floatingPlatforms : undefined);
-  const links = getSocialLinks(selectedPlatforms).filter(
+  const links = getSocialLinks(profileLinks, email, selectedPlatforms).filter(
     (item) => showExtensions || item.category === "primary",
   );
 

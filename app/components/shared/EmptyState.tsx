@@ -11,7 +11,7 @@ type stateType = {
 
 export default function EmptyState({ value, title, icon, message }: stateType) {
   return (
-    <div className="glass flex w-full flex-col items-center rounded-[28px] border-dashed px-6 py-12 text-center">
+    <div className="studio-rule-cell flex w-full flex-col items-center px-6 py-12 text-center">
       <div className="mb-6 text-4xl text-zinc-500">
         {icon || (
           <Image

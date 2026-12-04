@@ -18,9 +18,10 @@ import {
   BiX,
 } from "react-icons/bi";
 import { useTheme } from "next-themes";
-import { siteConfig, socialConfig } from "@/lib/env";
+import { siteConfig } from "@/lib/env";
 import SocialLinks from "../shared/SocialLinks";
 import Logo from "./Logo";
+import { useSocialProfile } from "@/app/providers";
 
 const links = [
   { title: "Home", href: "/", icon: BiHomeAlt },
@@ -37,6 +38,7 @@ export default function MobileNav({ pathname, onCommand }: MobileNavProps) {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const { resolvedTheme, setTheme } = useTheme();
+  const { email } = useSocialProfile();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLElement>(null);
 
@@ -159,7 +161,7 @@ export default function MobileNav({ pathname, onCommand }: MobileNavProps) {
               </div>
               {siteConfig.resumeUrl ? <a href={siteConfig.resumeUrl} target="_blank" rel="noreferrer" onClick={() => setOpen(false)} className="ios-button glass w-full"><BiDownload /> Download CV</a> : null}
               <Link href="/contact" onClick={() => setOpen(false)} className="ios-button-primary w-full"><BiMailSend /> Contact me</Link>
-              <div className="flex items-center justify-between pt-2"><SocialLinks variant="footer-minimal" platforms={["github", "linkedin", "telegram", "email"]} className="gap-1" /><span className="max-w-[11rem] truncate text-xs text-zinc-400">{socialConfig.email}</span></div>
+              <div className="flex items-center justify-between pt-2"><SocialLinks variant="footer-minimal" platforms={["github", "linkedin", "telegram", "email"]} className="gap-1" />{email ? <span className="max-w-[11rem] truncate text-xs text-zinc-400">{email}</span> : null}</div>
             </div>
           </motion.aside>
         </motion.div>

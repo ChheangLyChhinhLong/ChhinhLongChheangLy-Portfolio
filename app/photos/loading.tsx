@@ -1,6 +1,6 @@
 export default function PhotosLoading() {
   return (
-    <main className="page-shell" aria-busy="true" aria-label="Loading photo gallery">
+    <main className="studio-page" aria-busy="true" aria-label="Loading photo gallery">
       <div className="mb-10 max-w-2xl space-y-4">
         <div className="h-4 w-32 animate-pulse rounded-full bg-zinc-300 dark:bg-zinc-800" />
         <div className="h-14 w-3/4 animate-pulse rounded-2xl bg-zinc-300 dark:bg-zinc-800" />

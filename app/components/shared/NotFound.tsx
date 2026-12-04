@@ -13,7 +13,7 @@ export default async function NotFoundComponent({ title, description }: props) {
   const featuredPosts = await getFeaturedBlogPosts();
 
   return (
-    <main className="page-shell min-h-[60vh]">
+    <main className="studio-page min-h-[60vh]">
       <header className="max-w-4xl">
         <Image
           width={80}

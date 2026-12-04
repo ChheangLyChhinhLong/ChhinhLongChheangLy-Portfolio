@@ -724,6 +724,184 @@ aside {
   }
 }
 
+:root {
+  --studio-paper: #f2efe7;
+  --studio-ink: #171914;
+  --studio-muted: #686b63;
+  --studio-line: rgba(23, 25, 20, 0.18);
+  --studio-cobalt: #3157d9;
+  --studio-vermilion: #f05a3c;
+  --studio-mint: #bfdcca;
+  --studio-panel: rgba(255, 255, 255, 0.54);
+}
+
+.dark {
+  --studio-paper: #111310;
+  --studio-ink: #f2efe7;
+  --studio-muted: #a9ada3;
+  --studio-line: rgba(242, 239, 231, 0.16);
+  --studio-panel: rgba(255, 255, 255, 0.055);
+}
+
+.studio-body {
+  background: var(--studio-paper);
+  color: var(--studio-ink);
+  transition: background-color 220ms ease, color 220ms ease;
+}
+
+.studio-body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -20;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--studio-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--studio-line) 1px, transparent 1px);
+  background-size: 80px 80px;
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.18), transparent 38%);
+}
+
+.studio-page {
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 7.5rem 2rem 2rem;
+}
+
+.studio-page-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 0.38fr);
+  gap: 2rem;
+  align-items: end;
+  margin-bottom: 3.5rem;
+  padding: 3rem 0 2.25rem;
+  border-top: 1px solid var(--studio-line);
+  border-bottom: 1px solid var(--studio-line);
+}
+
+.studio-page-heading h1 {
+  max-width: 900px;
+  font-size: clamp(3.8rem, 8vw, 8rem);
+  line-height: 0.86;
+  letter-spacing: -0.072em;
+  text-wrap: balance;
+}
+
+.studio-page-heading p {
+  max-width: 560px;
+  color: var(--studio-muted);
+  line-height: 1.65;
+}
+
+.studio-rail {
+  border-left: 1px solid var(--studio-line);
+  padding-left: 1.5rem;
+}
+
+.studio-rule-grid {
+  display: grid;
+  border-top: 1px solid var(--studio-line);
+  border-left: 1px solid var(--studio-line);
+}
+
+.studio-rule-cell {
+  border-right: 1px solid var(--studio-line);
+  border-bottom: 1px solid var(--studio-line);
+  background: var(--studio-panel);
+}
+
+.studio-control {
+  min-height: 52px;
+  border: 1px solid var(--studio-line);
+  background: var(--studio-panel);
+  transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
+}
+
+.studio-control:focus-within {
+  border-color: var(--studio-cobalt);
+  box-shadow: 0 0 0 3px rgba(49, 87, 217, 0.12);
+}
+
+.studio-button {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  border: 1px solid var(--studio-ink);
+  padding: 0.75rem 1rem;
+  font-size: 0.86rem;
+  font-weight: 800;
+  transition: transform 180ms ease, background 180ms ease, color 180ms ease;
+}
+
+.studio-button:hover {
+  transform: translateY(-2px);
+  background: var(--studio-vermilion);
+  border-color: var(--studio-vermilion);
+  color: #fff;
+}
+
+.studio-button.primary {
+  background: var(--studio-ink);
+  color: var(--studio-paper);
+}
+
+.studio-button.primary:hover {
+  background: var(--studio-cobalt);
+  border-color: var(--studio-cobalt);
+  color: #fff;
+}
+
+.studio-button.square {
+  width: 48px;
+  padding: 0;
+}
+
+.studio-tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  border: 1px solid var(--studio-line);
+  padding: 0.25rem 0.55rem;
+  color: var(--studio-muted);
+  font-family: var(--gitlabmono), monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.studio-skeleton {
+  background: linear-gradient(90deg, var(--studio-line), rgba(49, 87, 217, 0.12), var(--studio-line));
+  background-size: 220% 100%;
+  animation: studio-skeleton 1.5s ease-in-out infinite;
+}
+
+@keyframes studio-skeleton {
+  to { background-position: -220% 0; }
+}
+
+.studio-reveal {
+  animation: studio-reveal 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes studio-reveal {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 1023px) {
+  .studio-page { padding-inline: 1.25rem; padding-top: 6rem; }
+  .studio-page-heading { grid-template-columns: 1fr; }
+  .studio-rail { border-left: 0; border-top: 1px solid var(--studio-line); padding: 1.25rem 0 0; }
+}
+
+@media (max-width: 639px) {
+  .studio-page { padding-inline: 1rem; padding-top: 5.25rem; }
+  .studio-page-heading { margin-bottom: 2.25rem; padding: 2rem 0 1.5rem; }
+  .studio-page-heading h1 { font-size: clamp(3.25rem, 16vw, 5.25rem); }
+  .studio-rule-grid { grid-template-columns: 1fr !important; }
+}
+
 button:focus-visible,
 a:focus-visible {
   outline: 2px solid #818cf8;

@@ -40,7 +40,7 @@ export default function Header() {
 
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-black/15 bg-[#f1eee6]/95 px-3 py-2 backdrop-blur-xl dark:border-white/15 dark:bg-[#111214]/95 sm:px-6 lg:px-8">
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-[var(--studio-line)] bg-[var(--studio-paper)]/95 px-3 py-2 backdrop-blur-xl sm:px-6 lg:px-8">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between">
           <Logo variant="code" compact showStatus />
           <nav className="hidden lg:block" aria-label="Primary navigation">
@@ -54,8 +54,8 @@ export default function Header() {
                       aria-current={active ? "page" : undefined}
                       className={`site-icon-motion flex min-h-[44px] items-center gap-2 border-l border-black/10 px-5 text-sm font-bold transition dark:border-white/10 ${
                         active
-                          ? "bg-[#171717] text-white dark:bg-[#f1eee6] dark:text-[#171717]"
-                          : "text-zinc-600 hover:bg-black/[0.05] hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-white/[0.07] dark:hover:text-white"
+                          ? "bg-[var(--studio-cobalt)] text-white"
+                          : "text-[var(--studio-muted)] hover:bg-[var(--studio-mint)]/35 hover:text-[var(--studio-ink)]"
                       }`}
                     >
                       <Icon aria-hidden="true" />

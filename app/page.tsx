@@ -19,7 +19,7 @@ export default async function Home() {
   ]);
 
   return (
-    <main className="page-shell redesign-shell">
+    <main className="studio-page redesign-shell">
       <section className="redesign-hero" aria-labelledby="portfolio-heading">
         <div key={profile?._id} className="redesign-hero-copy">
           <Slide>

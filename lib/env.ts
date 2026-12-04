@@ -18,14 +18,10 @@ export type PublicSiteConfig = {
   giscusRepositoryId: string;
   giscusCategory: string;
   giscusCategoryId: string;
-  githubUsername: string;
   githubJoinYear: number;
 };
 
 const value = (input: string | undefined, fallback: string) => input?.trim() || fallback;
-const socialValue = (input: string | undefined, fallback = "") =>
-  input === undefined ? fallback : input.trim();
-
 function absoluteUrl(
   input: string | undefined,
   fallback: string,
@@ -77,53 +73,8 @@ export const siteConfig: PublicSiteConfig = {
   giscusRepositoryId: value(process.env.NEXT_PUBLIC_GISCUS_REPOSITORY_ID, ""),
   giscusCategory: value(process.env.NEXT_PUBLIC_GISCUS_CATEGORY, "Announcements"),
   giscusCategoryId: value(process.env.NEXT_PUBLIC_GISCUS_CATEGORY_ID, ""),
-  githubUsername: value(process.env.NEXT_PUBLIC_GITHUB_USERNAME, "ChhinhLong"),
   githubJoinYear: yearValue(process.env.NEXT_PUBLIC_GITHUB_JOIN_YEAR),
 };
 
 export const { fullName, brandName, siteName, siteTitle, siteDescription, siteUrl, studioName } = siteConfig;
 
-export const socialConfig = {
-  github: socialValue(
-    process.env.NEXT_PUBLIC_SOCIAL_GITHUB_USERNAME,
-    "chheanglychhinhlong",
-  ),
-  x: socialValue(process.env.NEXT_PUBLIC_SOCIAL_X_USERNAME, "chldevs"),
-  linkedin: socialValue(
-    process.env.NEXT_PUBLIC_SOCIAL_LINKEDIN_USERNAME,
-    "chhinhlongchheangly",
-  ),
-  facebook: socialValue(
-    process.env.NEXT_PUBLIC_SOCIAL_FACEBOOK_USERNAME,
-    "chldevs",
-  ),
-  telegram: socialValue(
-    process.env.NEXT_PUBLIC_SOCIAL_TELEGRAM_USERNAME,
-    "chhinhlong",
-  ),
-  email: socialValue(
-    process.env.NEXT_PUBLIC_SOCIAL_EMAIL_USERNAME,
-    "chhinhlong.dev@gmail.com",
-  ),
-  tiktok: socialValue(
-    process.env.NEXT_PUBLIC_SOCIAL_TIKTOK_USERNAME,
-    "chldevs",
-  ),
-  instagram: socialValue(
-    process.env.NEXT_PUBLIC_SOCIAL_INSTAGRAM_USERNAME,
-    "chhinhlongdev",
-  ),
-  youtube: socialValue(
-    process.env.NEXT_PUBLIC_SOCIAL_YOUTUBE_USERNAME,
-    "chldevs",
-  ),
-  sanity: socialValue(process.env.NEXT_PUBLIC_SOCIAL_SANITY_USERNAME),
-  spotify: socialValue(process.env.NEXT_PUBLIC_SOCIAL_SPOTIFY_USERNAME),
-  appleMusic: socialValue(
-    process.env.NEXT_PUBLIC_SOCIAL_APPLE_MUSIC_USERNAME,
-  ),
-  devto: socialValue(process.env.NEXT_PUBLIC_SOCIAL_DEVTO_USERNAME),
-  hashnode: socialValue(process.env.NEXT_PUBLIC_SOCIAL_HASHNODE_USERNAME),
-  medium: socialValue(process.env.NEXT_PUBLIC_SOCIAL_MEDIUM_USERNAME),
-  discord: socialValue(process.env.NEXT_PUBLIC_SOCIAL_DISCORD_USERNAME),
-};

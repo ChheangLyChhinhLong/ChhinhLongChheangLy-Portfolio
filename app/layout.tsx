@@ -7,8 +7,12 @@ import { gitlabmono } from "./assets/font/font";
 import Header from "./components/global/Header";
 import Footer from "./components/global/Footer";
 import { Providers } from "./providers";
-import { siteConfig, socialConfig } from "@/lib/env";
+import { siteConfig } from "@/lib/env";
 import BackgroundMesh from "./components/global/BackgroundMesh";
+import { profileQuery } from "@/lib/sanity.query";
+import { sanityFetch } from "@/lib/sanity.client";
+import type { ProfileType } from "@/types";
+import { getSocialLinks } from "@/lib/social-data";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -46,7 +50,6 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: siteConfig.siteTitle,
     description: siteConfig.siteDescription,
-    creator: `@${socialConfig.x}`,
     images: [siteConfig.siteOgImage],
   },
   other: {
@@ -54,11 +57,19 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const profile = await sanityFetch<ProfileType | null>({
+    query: profileQuery,
+    tags: ["profile"],
+  });
+  const socialLinks = profile?.socialLinks ?? [];
+  const email = profile?.email ?? "";
+  const resolvedSocialLinks = getSocialLinks(socialLinks, email);
+
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "Person",
@@ -66,15 +77,15 @@ export default function RootLayout({
     url: siteConfig.siteUrl,
     jobTitle: "Developer",
     description: siteConfig.siteDescription,
-    sameAs: [`https://github.com/${socialConfig.github}`, `https://x.com/${socialConfig.x}`, `https://linkedin.com/in/${socialConfig.linkedin}`],
+    sameAs: resolvedSocialLinks.filter((link) => link.id !== "email").map((link) => link.url),
   };
 
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${incognito.variable} ${inter.className} ${gitlabmono.variable} relative overflow-x-hidden bg-[#f4f6fb] pb-24 text-zinc-800 antialiased selection:bg-indigo-400/30 dark:bg-[#09090b] dark:text-zinc-100 dark:selection:bg-white/20 lg:pb-0`}
+        className={`${incognito.variable} ${inter.className} ${gitlabmono.variable} studio-body relative overflow-x-hidden pb-24 antialiased lg:pb-0`}
       >
-        <Providers>
+        <Providers socialProfile={{ links: socialLinks, email }}>
           <BackgroundMesh />
           <Header />
           {children}

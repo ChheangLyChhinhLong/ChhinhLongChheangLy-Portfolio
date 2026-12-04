@@ -37,13 +37,13 @@ export default function ContactForm() {
   }
 
   return (
-    <form onSubmit={submit} className="glass-strong rounded-[30px] p-5 sm:p-7" aria-label="Contact form">
+    <form onSubmit={submit} className="studio-rule-grid p-5 sm:p-7" aria-label="Contact form">
       <div className="grid gap-5 sm:grid-cols-2">
-        <label className="field-label">Name<input required maxLength={80} value={form.name} onChange={(event) => update("name", event.target.value)} placeholder="Your name" /></label>
-        <label className="field-label">Email<input required type="email" maxLength={160} value={form.email} onChange={(event) => update("email", event.target.value)} placeholder="you@example.com" /></label>
+        <label className="field-label">Name<input className="studio-control" required maxLength={80} value={form.name} onChange={(event) => update("name", event.target.value)} placeholder="Your name" /></label>
+        <label className="field-label">Email<input className="studio-control" required type="email" maxLength={160} value={form.email} onChange={(event) => update("email", event.target.value)} placeholder="you@example.com" /></label>
       </div>
-      <label className="field-label mt-5">Subject<input required maxLength={140} value={form.subject} onChange={(event) => update("subject", event.target.value)} placeholder="A project, collaboration, or hello" /></label>
-      <label className="field-label mt-5">Message<textarea required maxLength={4000} rows={6} value={form.message} onChange={(event) => update("message", event.target.value)} placeholder="Tell me a little about what you are building..." /></label>
+      <label className="field-label mt-5">Subject<input className="studio-control" required maxLength={140} value={form.subject} onChange={(event) => update("subject", event.target.value)} placeholder="A project, collaboration, or hello" /></label>
+      <label className="field-label mt-5">Message<textarea className="studio-control" required maxLength={4000} rows={6} value={form.message} onChange={(event) => update("message", event.target.value)} placeholder="Tell me a little about what you are building..." /></label>
       <input tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" value={form.website} onChange={(event) => update("website", event.target.value)} name="website" />
       <div className="mt-6 flex flex-wrap items-center gap-4">
         <button type="submit" disabled={status === "loading"} className="ios-button-primary disabled:cursor-wait disabled:opacity-70">

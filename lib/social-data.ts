@@ -17,7 +17,6 @@ import {
   SiTiktok,
   SiYoutube,
 } from "react-icons/si";
-import { socialConfig } from "@/lib/env";
 
 export type SocialPlatformId =
   | "github"
@@ -51,7 +50,12 @@ export type SocialLink = {
   category: SocialCategory;
 };
 
-type SocialDefinition = Omit<SocialLink, "displayUsername" | "url"> & {
+export type ProfileSocialLink = {
+  platform?: string;
+  username?: string;
+};
+
+type SocialDefinition = Omit<SocialLink, "username" | "displayUsername" | "url"> & {
   buildUrl: (username: string) => string;
 };
 
@@ -69,7 +73,6 @@ const definitions: SocialDefinition[] = [
   {
     id: "github",
     name: "GitHub",
-    username: socialConfig.github,
     buildUrl: (username) => `https://github.com/${username}`,
     icon: SiGithub,
     color: "#6e5494",
@@ -79,7 +82,6 @@ const definitions: SocialDefinition[] = [
   {
     id: "linkedin",
     name: "LinkedIn",
-    username: socialConfig.linkedin,
     buildUrl: (username) => `https://linkedin.com/in/${username}`,
     icon: SiLinkedin,
     color: "#0A66C2",
@@ -89,7 +91,6 @@ const definitions: SocialDefinition[] = [
   {
     id: "facebook",
     name: "Facebook",
-    username: socialConfig.facebook,
     buildUrl: (username) => `https://facebook.com/${username}`,
     icon: SiFacebook,
     color: "#1877F2",
@@ -99,7 +100,6 @@ const definitions: SocialDefinition[] = [
   {
     id: "instagram",
     name: "Instagram",
-    username: socialConfig.instagram,
     buildUrl: (username) => `https://instagram.com/${username}`,
     icon: SiInstagram,
     color: "#E4405F",
@@ -110,7 +110,6 @@ const definitions: SocialDefinition[] = [
   {
     id: "youtube",
     name: "YouTube",
-    username: socialConfig.youtube,
     buildUrl: (username) => `https://youtube.com/@${username}`,
     icon: SiYoutube,
     color: "#FF0000",
@@ -120,7 +119,6 @@ const definitions: SocialDefinition[] = [
   {
     id: "tiktok",
     name: "TikTok",
-    username: socialConfig.tiktok,
     buildUrl: (username) => `https://tiktok.com/@${username}`,
     icon: SiTiktok,
     color: "#25F4EE",
@@ -131,7 +129,6 @@ const definitions: SocialDefinition[] = [
   {
     id: "x",
     name: "X",
-    username: socialConfig.x,
     buildUrl: (username) => `https://x.com/${username}`,
     icon: FaSquareXTwitter,
     color: "#71717A",
@@ -141,7 +138,6 @@ const definitions: SocialDefinition[] = [
   {
     id: "telegram",
     name: "Telegram",
-    username: socialConfig.telegram,
     buildUrl: (username) => `https://t.me/${username}`,
     icon: SiTelegram,
     color: "#26A5E4",
@@ -151,7 +147,6 @@ const definitions: SocialDefinition[] = [
   {
     id: "email",
     name: "Email",
-    username: socialConfig.email,
     buildUrl: (username) => `mailto:${username}`,
     icon: SiGmail,
     color: "#EA4335",
@@ -161,7 +156,6 @@ const definitions: SocialDefinition[] = [
   {
     id: "sanity",
     name: "Sanity",
-    username: socialConfig.sanity,
     buildUrl: (username) =>
       `https://www.sanity.io/exchange/community/${username}`,
     icon: SiSanity,
@@ -172,7 +166,6 @@ const definitions: SocialDefinition[] = [
   {
     id: "spotify",
     name: "Spotify",
-    username: socialConfig.spotify,
     buildUrl: (username) => `https://open.spotify.com/user/${username}`,
     icon: SiSpotify,
     color: "#1DB954",
@@ -182,7 +175,6 @@ const definitions: SocialDefinition[] = [
   {
     id: "apple-music",
     name: "Apple Music",
-    username: socialConfig.appleMusic,
     buildUrl: (username) => `https://music.apple.com/profile/${username}`,
     icon: SiApplemusic,
     color: "#FA243C",
@@ -192,7 +184,6 @@ const definitions: SocialDefinition[] = [
   {
     id: "devto",
     name: "Dev.to",
-    username: socialConfig.devto,
     buildUrl: (username) => `https://dev.to/${username}`,
     icon: SiDevdotto,
     color: "#71717A",
@@ -202,7 +193,6 @@ const definitions: SocialDefinition[] = [
   {
     id: "hashnode",
     name: "Hashnode",
-    username: socialConfig.hashnode,
     buildUrl: (username) => `https://${username}.hashnode.dev`,
     icon: SiHashnode,
     color: "#2962FF",
@@ -212,7 +202,6 @@ const definitions: SocialDefinition[] = [
   {
     id: "medium",
     name: "Medium",
-    username: socialConfig.medium,
     buildUrl: (username) => `https://medium.com/@${username}`,
     icon: SiMedium,
     color: "#71717A",
@@ -222,7 +211,6 @@ const definitions: SocialDefinition[] = [
   {
     id: "discord",
     name: "Discord",
-    username: socialConfig.discord,
     buildUrl: (username) => `https://discord.gg/${username}`,
     icon: SiDiscord,
     color: "#5865F2",
@@ -231,22 +219,36 @@ const definitions: SocialDefinition[] = [
   },
 ];
 
-export const socialLinks: SocialLink[] = definitions
-  .filter((item) => item.username.trim().length > 0)
-  .map(({ buildUrl, ...item }) => ({
-    ...item,
-    displayUsername:
-      item.id === "email"
-        ? item.username.trim()
-        : /^https?:\/\//i.test(item.username)
-          ? "Open profile"
-          : `@${stripAt(item.username)}`,
-    url: profileUrl(item.username, buildUrl),
-  }));
+export function getSocialLinks(
+  profileLinks: ProfileSocialLink[],
+  email: string,
+  platforms?: SocialPlatformId[],
+) {
+  const usernames = new Map<string, string>();
+  for (const link of profileLinks) {
+    if (link.platform && link.username) {
+      usernames.set(link.platform, link.username);
+    }
+  }
+  if (email.trim()) usernames.set("email", email);
 
-export function getSocialLinks(platforms?: SocialPlatformId[]) {
-  if (!platforms) return socialLinks;
+  const requestedPlatforms = platforms ? new Set(platforms) : undefined;
+  return definitions.flatMap((definition) => {
+    const username = usernames.get(definition.id)?.trim() ?? "";
+    if (!username || (requestedPlatforms && !requestedPlatforms.has(definition.id))) {
+      return [];
+    }
 
-  const requestedPlatforms = new Set(platforms);
-  return socialLinks.filter((item) => requestedPlatforms.has(item.id));
+    return [{
+      ...definition,
+      username,
+      displayUsername:
+        definition.id === "email"
+          ? username
+          : /^https?:\/\//i.test(username)
+            ? "Open profile"
+            : `@${stripAt(username)}`,
+      url: profileUrl(username, definition.buildUrl),
+    }];
+  });
 }

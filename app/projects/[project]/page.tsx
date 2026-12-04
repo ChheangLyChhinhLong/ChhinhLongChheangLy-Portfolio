@@ -54,7 +54,7 @@ export default async function Project({ params }: Props) {
   });
 
   return (
-    <main className="page-shell max-w-6xl">
+    <main className="studio-page max-w-6xl">
       <Slide>
         <div className="mx-auto max-w-4xl">
           <p className="eyebrow mb-5">Project detail / {brandName}</p>

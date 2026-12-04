@@ -1,1 +1,1 @@
-export { socialLinks } from "@/lib/social-data";
+export { getSocialLinks } from "@/lib/social-data";

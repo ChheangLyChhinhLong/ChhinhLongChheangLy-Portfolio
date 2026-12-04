@@ -3,7 +3,10 @@ import { BiArrowBack, BiEnvelope, BiRightTopArrowCircle } from "react-icons/bi";
 import Link from "next/link";
 import ContactForm from "../components/shared/ContactForm";
 import { brandName, fullName, siteUrl } from "../data/site";
-import { siteConfig, socialConfig } from "@/lib/env";
+import { siteConfig } from "@/lib/env";
+import { profileQuery } from "@/lib/sanity.query";
+import { sanityFetch } from "@/lib/sanity.client";
+import type { ProfileType } from "@/types";
 
 export const metadata: Metadata = {
   title: `Contact | ${brandName}`,
@@ -12,17 +15,27 @@ export const metadata: Metadata = {
   openGraph: { title: `Contact | ${brandName}`, url: `${siteUrl}/contact`, description: `Start a conversation with ${fullName}.`, images: siteConfig.siteOgImage },
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const profile = await sanityFetch<ProfileType | null>({
+    query: profileQuery,
+    tags: ["profile"],
+  });
+
   return (
-    <main className="page-shell">
-      <Link href="/" className="mb-10 inline-flex items-center gap-2 text-sm font-semibold text-zinc-500 transition hover:text-indigo-500"><BiArrowBack /> Back home</Link>
-      <section className="grid gap-10 lg:grid-cols-[0.75fr_1.25fr] lg:items-start">
-        <div>
-          <p className="eyebrow mb-5">Open channel</p>
-          <h1 className="max-w-lg font-incognito text-5xl font-semibold leading-[0.98] tracking-[-0.055em] sm:text-7xl">Let&apos;s make something useful.</h1>
-          <p className="mt-6 max-w-md text-base leading-relaxed text-zinc-500 dark:text-zinc-400">Have a product idea, a technical problem, or a collaboration in mind? Send the shape of it. I&apos;ll reply with a thoughtful next step.</p>
-          <a href={`mailto:${socialConfig.email}`} className="mt-8 inline-flex items-center gap-3 text-sm font-semibold transition hover:text-indigo-500"><span className="grid h-10 w-10 place-items-center rounded-full bg-indigo-500/10 text-xl text-indigo-500"><BiEnvelope /></span>{socialConfig.email}<BiRightTopArrowCircle /></a>
+    <main className="studio-page">
+      <Link href="/" className="mb-10 inline-flex min-h-11 items-center gap-2 text-sm font-bold transition hover:text-[#3157d9]"><BiArrowBack /> Return home</Link>
+      <section className="studio-page-heading">
+        <div><p className="mb-5 text-sm font-bold text-[#3157d9]">Open channel</p><h1>Let&apos;s make<br />it useful.</h1></div>
+        <div className="studio-rail">
+          <p>Have a product idea, technical problem, or collaboration in mind? Send the shape of it.</p>
+          {profile?.email ? <a href={`mailto:${profile.email}`} className="mt-7 inline-flex min-h-11 items-center gap-3 font-bold transition hover:text-[#3157d9]"><BiEnvelope /> {profile.email}<BiRightTopArrowCircle /></a> : null}
         </div>
+      </section>
+      <section className="grid gap-8 lg:grid-cols-[0.35fr_0.65fr] lg:items-start">
+        <aside className="studio-rule-grid" style={{ gridTemplateColumns: "1fr" }}>
+          <div className="studio-rule-cell p-5"><p className="text-xs font-bold text-[#f05a3c]">01 / Scope</p><p className="mt-3 text-sm leading-relaxed text-[var(--studio-muted)]">Share the problem, users, deadline, and what “done” means.</p></div>
+          <div className="studio-rule-cell p-5"><p className="text-xs font-bold text-[#3157d9]">02 / Response</p><p className="mt-3 text-sm leading-relaxed text-[var(--studio-muted)]">Expect a clear next step rather than a generic sales reply.</p></div>
+        </aside>
         <ContactForm />
       </section>
     </main>

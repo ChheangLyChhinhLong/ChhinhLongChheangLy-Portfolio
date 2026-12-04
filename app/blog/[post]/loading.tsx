@@ -1,6 +1,6 @@
 export default function Loading() {
   return (
-    <div className="page-shell">
+    <div className="studio-page">
       <div className="flex items-center gap-x-6 mb-10">
         <span className="w-12 h-7 dark:bg-primary-bg bg-zinc-100 border dark:border-zinc-800 border-zinc-200 rounded-sm animate-pulse"></span>
         <span className="w-1/3 h-7 dark:bg-primary-bg bg-zinc-100 border dark:border-zinc-800 border-zinc-200 rounded-sm animate-pulse"></span>

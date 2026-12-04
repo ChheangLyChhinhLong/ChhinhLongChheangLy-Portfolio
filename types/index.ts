@@ -28,6 +28,10 @@ export type ProfileType = {
   } | null;
   shortBio?: string;
   email?: string;
+  socialLinks?: Array<{
+    platform?: string;
+    username?: string;
+  }>;
   fullBio?: PortableTextBlock[];
   location?: string;
   resumeURL?: string;

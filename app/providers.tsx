@@ -1,11 +1,35 @@
 "use client";
 
+import { createContext, useContext } from "react";
 import { ThemeProvider } from "next-themes";
+import type { ProfileSocialLink } from "@/lib/social-data";
 
-export function Providers({ children }: { children: React.ReactNode }) {
+type SocialProfile = {
+  links: ProfileSocialLink[];
+  email: string;
+};
+
+const SocialProfileContext = createContext<SocialProfile>({
+  links: [],
+  email: "",
+});
+
+export function useSocialProfile() {
+  return useContext(SocialProfileContext);
+}
+
+export function Providers({
+  children,
+  socialProfile,
+}: {
+  children: React.ReactNode;
+  socialProfile: SocialProfile;
+}) {
   return (
-    <ThemeProvider enableSystem={true} attribute="class">
-      {children}
-    </ThemeProvider>
+    <SocialProfileContext.Provider value={socialProfile}>
+      <ThemeProvider enableSystem={true} attribute="class">
+        {children}
+      </ThemeProvider>
+    </SocialProfileContext.Provider>
   );
 }
