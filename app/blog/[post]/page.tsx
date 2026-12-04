@@ -1,301 +1,254 @@
-import Image from "next/legacy/image";
+import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import type { PostType } from "@/types";
+import { toPlainText } from "@portabletext/react";
+import { BiArrowBack, BiArrowToRight, BiCalendar, BiChat, BiTime } from "react-icons/bi";
 import { singlePostQuery } from "@/lib/sanity.query";
-import { PortableText, toPlainText } from "@portabletext/react";
-import { CustomPortableText } from "../../components/shared/CustomPortableText";
-import { BiChevronRight, BiSolidTime, BiTime } from "react-icons/bi";
-import { formatDate } from "../../utils/date";
-import SharePost from "../../components/shared/SharePost";
-import FeaturedPosts from "../../components/pages/FeaturedPosts";
-import { Slide } from "../../animation/Slide";
-import { urlFor } from "@/lib/sanity.image";
-import KHQRWidget from "@/app/components/widgets/KHQRWidget";
-import Comments from "@/app/components/shared/Comments";
-import { HiCalendar, HiChat } from "react-icons/hi";
 import { sanityFetch } from "@/lib/sanity.client";
-import { readTime } from "@/app/utils/readTime";
-import PageHeading from "@/app/components/shared/PageHeading";
+import { getAllPublishedBlogPosts } from "@/lib/blog-posts";
+import type { PostType } from "@/types";
 import { brandName, siteUrl } from "../../data/site";
-import ReadingProgress from "../../components/shared/ReadingProgress";
 import { siteConfig } from "@/lib/env";
-import { getAllPublishedBlogPosts, getFeaturedBlogPosts } from "@/lib/blog-posts";
+import { formatDate } from "../../utils/date";
+import AtlasPortableText from "../../atlas/AtlasPortableText";
+import { AtlasComments, ReadingMeter, ShareNote } from "../../atlas/ArticleTools";
+import KHQRSupport from "../../atlas/KHQRSupport";
 
-type Props = {
-  params: {
-    post: string;
-  };
-};
+type Props = { params: { post: string } };
 
-const fallbackImage: string =
-  siteConfig.blogOgImage;
+function slugify(value: string) {
+  return value
+    .toLowerCase()
+    .replace(/[^-\w]+/g, "-")
+    .replace(/--+/g, "-")
+    .replace(/^-|-$/g, "");
+}
 
-// Dynamic metadata for SEO
+function getArticleHeadings(body: unknown) {
+  if (!Array.isArray(body)) return [];
+
+  return body.flatMap((item: unknown) => {
+    if (typeof item !== "object" || item === null) return [];
+    const block = item as {
+      _key?: unknown;
+      _type?: unknown;
+      style?: unknown;
+      children?: unknown;
+    };
+    if (
+      block._type !== "block" ||
+      (block.style !== "h2" && block.style !== "h3") ||
+      !Array.isArray(block.children)
+    ) {
+      return [];
+    }
+
+    const label = block.children
+      .map((child: unknown) => {
+        if (typeof child !== "object" || child === null || !("text" in child)) return "";
+        return typeof child.text === "string" ? child.text : "";
+      })
+      .join("");
+    if (!label) return [];
+    return [{ id: slugify(label), key: typeof block._key === "string" ? block._key : label, label }];
+  });
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const slug = params.post;
-  const post: PostType = await sanityFetch({
+  const post = await sanityFetch<PostType | null>({
     query: singlePostQuery,
     tags: ["Post"],
-    qParams: { slug },
+    qParams: { slug: params.post },
   });
+  if (!post) notFound();
 
-  if (!post) {
-    notFound();
-  }
+  const image = post.coverImage?.image || siteConfig.blogOgImage;
+  const canonical = post.canonicalLink || `${siteUrl}/blog/${post.slug}`;
+  const authorName = post.author?.name || brandName;
+  const twitterHandle =
+    post.author?.twitterUrl?.split("twitter.com/")[1]?.replace(/\/$/, "") || "";
 
   return {
-    title: `${post.title}`,
-    metadataBase: new URL(`${siteUrl}/blog/${post.slug}`),
+    title: post.title,
     description: post.description,
-    publisher: post.author.name,
+    publisher: authorName,
     keywords: post.tags,
-    alternates: {
-      canonical:
-        post.canonicalLink || `${siteUrl}/blog/${post.slug}`,
-    },
+    alternates: { canonical },
     openGraph: {
-      images:
-        urlFor(post.coverImage?.image).width(1200).height(630).url() ||
-        fallbackImage,
+      images: image,
       url: `${siteUrl}/blog/${post.slug}`,
       title: post.title,
       description: post.description,
       type: "article",
       siteName: brandName,
-      authors: post.author.name,
+      authors: authorName,
       tags: post.tags,
-      publishedTime: post._createdAt,
-      modifiedTime: post._updatedAt || "",
+      publishedTime: post.date || post._createdAt,
+      modifiedTime: post._updatedAt || post._createdAt,
     },
     twitter: {
       title: post.title,
       description: post.description,
-      images:
-        urlFor(post.coverImage?.image).width(680).height(340).url() ||
-        fallbackImage,
-      creator: `@${post.author.twitterUrl.split("twitter.com/")[1]}`,
-      site: `@${post.author.twitterUrl.split("twitter.com/")[1]}`,
+      images: image,
+      ...(twitterHandle ? { creator: `@${twitterHandle}`, site: `@${twitterHandle}` } : {}),
       card: "summary_large_image",
     },
   };
 }
 
 export default async function Post({ params }: Props) {
-  const slug = params.post;
-  const [post, featuredPosts, allPosts] = await Promise.all([
-    sanityFetch<PostType>({
+  const [post, allPosts] = await Promise.all([
+    sanityFetch<PostType | null>({
       query: singlePostQuery,
       tags: ["Post"],
-      qParams: { slug },
+      qParams: { slug: params.post },
     }),
-    getFeaturedBlogPosts(),
     getAllPublishedBlogPosts(),
   ]);
+  if (!post) notFound();
 
-  if (!post) {
-    notFound();
-  }
-
-  const words = toPlainText(post.body);
+  const articleText = toPlainText(post.body || []);
+  const readingMinutes = Math.max(1, Math.ceil(articleText.split(/\s+/).filter(Boolean).length / 185));
   const currentIndex = allPosts.findIndex((item) => item.slug === post.slug);
-  const previousPost = currentIndex >= 0 ? allPosts[currentIndex + 1] : undefined;
-  const nextPost = currentIndex > 0 ? allPosts[currentIndex - 1] : undefined;
-  const headings = post.body.filter((block) => block.style === "h2" || block.style === "h3") as Array<{ _key?: string; children?: Array<{ text?: string }> }>;
+  const olderPost = currentIndex >= 0 ? allPosts[currentIndex + 1] : undefined;
+  const newerPost = currentIndex > 0 ? allPosts[currentIndex - 1] : undefined;
+  const headings = getArticleHeadings(post.body);
+  const date = post.date || post._createdAt;
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.title,
+    description: post.description,
+    image: post.coverImage?.image || siteConfig.blogOgImage,
+    datePublished: date,
+    dateModified: post._updatedAt || date,
+    author: { "@type": "Person", name: post.author?.name || brandName },
+    mainEntityOfPage: `${siteUrl}/blog/${post.slug}`,
+    keywords: post.tags || [],
+  };
 
   return (
-    <main className="studio-page">
-      <ReadingProgress />
-      <header>
-        <Slide className="glass relative flex items-center gap-x-2 rounded-full px-5 py-3 text-sm">
-          <Link
-            href="/blog"
-            className="flex min-h-[44px] items-center whitespace-nowrap border-b border-zinc-200 text-sm text-zinc-400 hover:text-zinc-700 dark:border-zinc-700 dark:text-zinc-400 hover:dark:text-white"
-          >
-            cd ..
-          </Link>
-          <BiChevronRight />
-          <p className="text-zinc-400 text-sm truncate">{post.title}</p>
-        </Slide>
-      </header>
-
+    <main className="atlas-page">
+      <ReadingMeter />
+      <Link href="/blog" className="atlas-back-link"><BiArrowBack aria-hidden="true" /> Back to field notes</Link>
       <article>
-        <Slide
-          className="relative grid grid-cols-1 lg:grid-cols-[minmax(0,3fr)_minmax(16rem,1fr)]"
-          delay={0.1}
-        >
-          <div className="min-h-full border-r-0 px-0 pb-4 pt-8 lg:border-r lg:border-black/[0.06] lg:pr-8 dark:lg:border-white/[0.08]">
-            <div className="mb-8 flex flex-wrap items-center gap-3 text-sm text-zinc-500 dark:text-zinc-400">
-              <div className="flex items-center gap-x-2">
-                <HiCalendar />
-                <time dateTime={post.date ? post.date : post._createdAt}>
-                  {post.date
-                    ? formatDate(post.date)
-                    : formatDate(post._createdAt)}
-                </time>
-              </div>
-              <Link
-                href="#comments"
-                className="flex min-h-[44px] items-center gap-x-2 text-tertiary-color dark:text-primary-color"
-              >
-                <HiChat />
-                <div className="#comments">Comments</div>
-              </Link>
-              <div className="flex items-center gap-x-2">
-                <BiSolidTime />
-                <div className="">{readTime(words)}</div>
-              </div>
-              {post._updatedAt && post._updatedAt !== post._createdAt ? <div className="text-xs">Updated {formatDate(post._updatedAt)}</div> : null}
-            </div>
-
-            <PageHeading title={post.title} description={post.description} />
-
-            <div className="relative mt-8 aspect-video w-full overflow-hidden rounded-[24px] shadow-glass sm:rounded-[28px]">
+        <header className="atlas-article-head">
+          <div className="atlas-article-meta">
+            <time dateTime={date}><BiCalendar aria-hidden="true" />{formatDate(date)}</time>
+            <span><BiTime aria-hidden="true" />{readingMinutes} min read</span>
+            <a href="#comments"><BiChat aria-hidden="true" />Comments</a>
+          </div>
+          <h1 className="atlas-display">{post.title}</h1>
+          <p className="atlas-article-description">{post.description}</p>
+          <div className="atlas-article-author">
+            {post.author?.photo?.image ? (
               <Image
-                className="rounded-xl border dark:border-zinc-800 border-zinc-100 object-cover"
-                layout="fill"
-                src={post.coverImage?.image || fallbackImage}
-                alt={post.coverImage?.alt || post.title}
-                quality={100}
-                placeholder={post.coverImage?.lqip ? `blur` : "empty"}
-                blurDataURL={post.coverImage?.lqip || ""}
+                src={post.author.photo.image}
+                alt={post.author.photo.alt || post.author.name || "Author"}
+                width={48}
+                height={48}
+                className="h-12 w-12 rounded-full object-cover"
+              />
+            ) : <span className="atlas-author-mark">{(post.author?.name || brandName).slice(0, 1)}</span>}
+            <div>
+              <p className="font-bold">{post.author?.name || brandName}</p>
+              <p className="atlas-mono text-[10px] text-[var(--atlas-muted)]">Written in Cambodia</p>
+            </div>
+            <ShareNote title={post.title} description={post.description} />
+          </div>
+          {post.coverImage?.image ? (
+            <div className="atlas-article-cover">
+              <Image
+                src={post.coverImage.image}
+                alt={post.coverImage.alt || post.title}
+                fill
+                priority
+                sizes="(max-width: 760px) 100vw, 1000px"
+                placeholder={post.coverImage.lqip ? "blur" : "empty"}
+                blurDataURL={post.coverImage.lqip || undefined}
               />
             </div>
+          ) : null}
+        </header>
 
-            <div className="mt-10 text-lg leading-relaxed tracking-tight text-zinc-600 dark:text-zinc-300">
-              <PortableText value={post.body} components={CustomPortableText} />
-            </div>
+        <div className="atlas-article-layout">
+          <div className="atlas-article-content">
+            {post.body?.length ? (
+              <AtlasPortableText value={post.body} />
+            ) : (
+              <p className="text-[var(--atlas-muted)]">This note has no body content yet.</p>
+            )}
           </div>
-
-          <aside className="right-0 top-28 flex h-max flex-col gap-y-6 py-8 lg:sticky lg:gap-y-8 lg:px-3">
-            <section className="glass rounded-[26px] p-5">
-              <p className="dark:text-zinc-400 text-zinc-500 text-sm">
-                Written By
-              </p>
-              <address className="flex items-center gap-x-3 mt-4 not-italic">
-                <div className="relative w-12 h-12">
-                  <Image
-                    src={urlFor(post.author.photo.image)
-                      .width(80)
-                      .height(80)
-                      .url()}
-                    alt={post.author.photo.alt}
-                    layout="fill"
-                    className="dark:bg-zinc-800 bg-zinc-300 rounded-full object-cover"
-                  />
-                </div>
-                <div rel="author">
-                  <h3 className="font-semibold text-lg tracking-tight">
-                    {post.author.name}
-                  </h3>
-                  <a
-                    href={post.author.twitterUrl}
-                    className="text-blue-500 text-sm"
-                    rel="noreferrer noopener"
-                    target="_blank"
-                  >
-                    {`@${post.author.twitterUrl.split("twitter.com/")[1]}`}
-                  </a>
-                </div>
-              </address>
-            </section>
-
-            <section className="glass rounded-[26px] p-5">
-              <h3 className="text-xl font-semibold tracking-tight mb-4">
-                Tags
-              </h3>
-              <ul className="flex flex-wrap items-center gap-2 tracking-tight">
-                {post.tags.map((tag, id) => (
-                  <li
-                    key={id}
-                    className="rounded-full border border-black/[0.06] bg-black/[0.03] px-3 py-1 text-xs dark:border-white/[0.1] dark:bg-white/[0.06]"
-                  >
-                    {tag}
-                  </li>
-                ))}
-              </ul>
-            </section>
-
-            {headings.length > 0 && (
-              <section className="glass rounded-[26px] p-5">
-                <p className="eyebrow mb-4">On this page</p>
-                <ul className="space-y-3 text-sm text-zinc-500 dark:text-zinc-400">
+          <aside className="atlas-article-aside">
+            {headings.length ? (
+              <nav className="atlas-toc" aria-label="On this page">
+                <p className="atlas-kicker">On this page</p>
+                <ul>
                   {headings.map((heading) => {
-                    const label = heading.children?.map((child) => child.text || "").join("") || "Section";
-                    const id = label.toLowerCase().replaceAll(/[^-\w]+/g, "-").replaceAll(/--+/g, "-").replace(/^-|-$/g, "");
-                    return <li key={heading._key}><a href={`#${id}`} className="flex min-h-[44px] items-center rounded-xl px-2 transition hover:translate-x-1 hover:bg-black/[0.04] hover:text-indigo-500 dark:hover:bg-white/[0.05]">{label}</a></li>;
+                    return (
+                      <li key={heading.key}>
+                        <a href={`#${heading.id}`}>{heading.label}</a>
+                      </li>
+                    );
                   })}
                 </ul>
-              </section>
-            )}
-
-            <SharePost
-              title={post.title}
-              slug={post.slug}
-              description={post.description}
-            />
-
-            <section className="glass rounded-[26px] p-5">
-              <h3 className="text-xl font-semibold tracking-tight mb-4">
-                Featured
-              </h3>
-              <FeaturedPosts
-                posts={featuredPosts.filter(
-                  (featuredPost) => featuredPost.slug !== params.post,
-                )}
-                variant="compact"
-              />
-            </section>
+              </nav>
+            ) : null}
+            {post.tags?.length ? (
+              <div className="atlas-tag-section">
+                <p className="atlas-kicker">Topics</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {post.tags.map((tag) => <span className="atlas-chip" key={tag}>{tag}</span>)}
+                </div>
+              </div>
+            ) : null}
           </aside>
-        </Slide>
+        </div>
       </article>
+
+      {(olderPost || newerPost) ? (
+        <nav className="atlas-article-navigation" aria-label="More field notes">
+          {olderPost ? (
+            <Link href={`/blog/${olderPost.slug}`}>
+              <span className="atlas-kicker">Older note</span>
+              <strong>{olderPost.title}</strong>
+            </Link>
+          ) : <span />}
+          {newerPost ? (
+            <Link href={`/blog/${newerPost.slug}`} className="text-right">
+              <span className="atlas-kicker">Newer note</span>
+              <strong>{newerPost.title}</strong>
+            </Link>
+          ) : null}
+        </nav>
+      ) : null}
+
+      <section id="comments" className="atlas-comments">
+        <header>
+          <div>
+            <p className="atlas-kicker">Continue the conversation</p>
+            <h2 className="atlas-display">Comments</h2>
+          </div>
+          <BiChat aria-hidden="true" />
+        </header>
+        <AtlasComments />
+      </section>
+
+      <section className="atlas-support">
+        <div>
+          <p className="atlas-kicker">If this was useful</p>
+          <h2 className="atlas-display">Support the next experiment.</h2>
+          <p>Contributions help fund more independent builds and field notes.</p>
+        </div>
+        <KHQRSupport />
+      </section>
 
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "BlogPosting",
-            headline: post.title,
-            description: post.description,
-            image: post.coverImage?.image || fallbackImage,
-            datePublished: post.date || post._createdAt,
-            dateModified: post._updatedAt || post.date || post._createdAt,
-            author: { "@type": "Person", name: post.author.name },
-            mainEntityOfPage: `${siteUrl}/blog/${post.slug}`,
-            keywords: post.tags,
-          }),
-        }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
       />
-
-      {(previousPost || nextPost) && <nav className="mt-10 grid gap-4 sm:grid-cols-2" aria-label="Article navigation">
-        {previousPost ? <Link href={`/blog/${previousPost.slug}`} className="glass group rounded-[24px] p-5 transition hover:-translate-y-1"><p className="text-xs font-bold uppercase tracking-[0.16em] text-zinc-400">Previous article</p><p className="mt-3 font-incognito text-xl font-semibold tracking-tight group-hover:text-indigo-500">{previousPost.title}</p></Link> : <span />}
-        {nextPost ? <Link href={`/blog/${nextPost.slug}`} className="glass group rounded-[24px] p-5 text-left transition hover:-translate-y-1 sm:text-right"><p className="text-xs font-bold uppercase tracking-[0.16em] text-zinc-400">Next article</p><p className="mt-3 font-incognito text-xl font-semibold tracking-tight group-hover:text-indigo-500">{nextPost.title}</p></Link> : null}
-      </nav>}
-
-      <section
-        id="comments"
-        className="glass mt-10 max-w-3xl rounded-[30px] p-6 lg:p-10"
-      >
-        <h3 className="lg:text-4xl text-3xl font-semibold tracking-tight mb-8">
-          Comments
-        </h3>
-        <Comments />
-      </section>
-
-      <section className="mt-5 max-w-3xl rounded-[30px] border border-black/[0.06] bg-indigo-500/[0.06] p-6 dark:border-white/[0.08] lg:p-10">
-        <h3 className="lg:text-4xl text-3xl font-semibold tracking-tight mb-8">
-          Support this work
-        </h3>
-        <p className="mb-6 max-w-xl text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
-          If this article helped, you can support the next experiment with a
-          secure KHQR payment.
-        </p>
-        <div className="max-w-sm">
-          <KHQRWidget compact />
-        </div>
-      </section>
+      <Link href="/blog" className="atlas-arrow-link mt-10">All field notes <BiArrowToRight aria-hidden="true" /></Link>
     </main>
   );
 }

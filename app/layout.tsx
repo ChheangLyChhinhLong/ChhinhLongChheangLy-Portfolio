@@ -1,24 +1,15 @@
-import "@/app/styles/globals.css";
+import "@/app/styles/atlas.css";
 import Script from "next/script";
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import { incognito } from "./assets/font/font";
 import { gitlabmono } from "./assets/font/font";
-import Header from "./components/global/Header";
-import Footer from "./components/global/Footer";
 import { Providers } from "./providers";
 import { siteConfig } from "@/lib/env";
-import BackgroundMesh from "./components/global/BackgroundMesh";
 import { profileQuery } from "@/lib/sanity.query";
 import { sanityFetch } from "@/lib/sanity.client";
 import type { ProfileType } from "@/types";
 import { getSocialLinks } from "@/lib/social-data";
-
-const inter = Inter({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--inter",
-});
+import SiteFrame from "./atlas/SiteFrame";
 
 const options = {
   title: siteConfig.siteTitle,
@@ -83,13 +74,10 @@ export default async function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${incognito.variable} ${inter.className} ${gitlabmono.variable} studio-body relative overflow-x-hidden pb-24 antialiased lg:pb-0`}
+        className={`${incognito.variable} ${gitlabmono.variable} atlas-body`}
       >
         <Providers socialProfile={{ links: socialLinks, email }}>
-          <BackgroundMesh />
-          <Header />
-          {children}
-          <Footer />
+          <SiteFrame>{children}</SiteFrame>
         </Providers>
         <Script
           defer

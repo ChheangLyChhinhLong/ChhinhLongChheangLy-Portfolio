@@ -1,13 +1,12 @@
 import { Metadata } from "next";
 import { projectsQuery } from "@/lib/sanity.query";
 import type { ProjectType } from "@/types";
-import { Slide } from "../animation/Slide";
 import { sanityFetch } from "@/lib/sanity.client";
 import { brandName, siteUrl } from "../data/site";
 import { siteConfig } from "@/lib/env";
-import ProjectExplorer from "../components/projects/ProjectExplorer";
 import Link from "next/link";
-import { BiArrowToRight, BiMailSend } from "react-icons/bi";
+import { BiArrowToRight, BiBriefcaseAlt2 } from "react-icons/bi";
+import ProjectArchive from "../atlas/ProjectArchive";
 
 export const metadata: Metadata = {
   title: `Projects | ${brandName}`,
@@ -20,15 +19,24 @@ export default async function Project() {
   const projects: ProjectType[] = await sanityFetch({ query: projectsQuery, tags: ["project"] });
 
   return (
-    <main className="studio-page">
-      <section className="studio-page-heading">
-        <div><p className="mb-5 text-sm font-bold text-[#3157d9]">Selected archive / 2026</p><h1>Built work,<br />not just plans.</h1></div>
-        <div className="studio-rail"><p className="text-sm leading-relaxed">Products, interfaces, backend systems, and open experiments. Filter the archive by discipline or search by technology.</p></div>
+    <main className="atlas-page">
+      <header className="atlas-page-lead">
+        <div>
+          <p className="atlas-kicker"><BiBriefcaseAlt2 aria-hidden="true" /> Selected archive</p>
+          <h1 className="atlas-display">Built work,<br />not just plans.</h1>
+        </div>
+        <p className="atlas-page-summary">
+          Products, interfaces, backend systems, and open experiments. Search the archive or narrow it by discipline.
+        </p>
+      </header>
+      <ProjectArchive projects={projects} />
+      <section className="atlas-outro">
+        <div>
+          <p className="atlas-kicker">Next build</p>
+          <h2 className="atlas-display">Have a useful problem?</h2>
+        </div>
+        <Link href="/contact" className="atlas-button atlas-button--citron">Start a conversation <BiArrowToRight aria-hidden="true" /></Link>
       </section>
-      <Slide delay={0.1}>
-        {projects.length > 0 ? <ProjectExplorer projects={projects} /> : <div className="studio-rule-cell p-10 text-center text-zinc-500">No projects are published yet.</div>}
-      </Slide>
-      <section className="mt-24 grid border-y border-[var(--studio-line)] py-8 md:grid-cols-[1fr_auto] md:items-center"><div><p className="mb-3 text-sm font-bold text-[#f05a3c]">Next build</p><h2 className="font-incognito text-4xl font-bold tracking-[-0.055em] sm:text-6xl">Have a useful problem?</h2></div><Link href="/contact" className="studio-button primary mt-6 md:mt-0"><BiMailSend /> Start a conversation <BiArrowToRight /></Link></section>
     </main>
   );
 }

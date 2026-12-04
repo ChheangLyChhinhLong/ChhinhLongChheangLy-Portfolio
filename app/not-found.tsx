@@ -1,15 +1,15 @@
-import { Metadata } from "next";
-import NotFoundComponent from "./components/shared/NotFound";
-
-export const metadata: Metadata = {
-  title: "Error 404",
-};
+import Link from "next/link";
+import { BiArrowToRight } from "react-icons/bi";
 
 export default function NotFound() {
   return (
-    <NotFoundComponent
-      title="Error 404!"
-      description="This page does not exist on ChhinhLong.dev. While you&apos;re here, you can explore the rest of the studio."
-    />
+    <main className="atlas-page atlas-not-found">
+      <p className="atlas-kicker">404 / off the map</p>
+      <h1 className="atlas-display">This page isn&apos;t<br />on the route.</h1>
+      <p>The address may have changed, or this page was never published.</p>
+      <Link href="/" className="atlas-button atlas-button--citron">
+        Return to the atlas <BiArrowToRight aria-hidden="true" />
+      </Link>
+    </main>
   );
 }

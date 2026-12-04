@@ -1,13 +1,10 @@
 import { Metadata } from "next";
-import Social from "../components/shared/Social";
-import PageHeading from "@/app/components/shared/PageHeading";
 import { brandName, siteUrl } from "../data/site";
 import { siteConfig } from "@/lib/env";
-import FeaturedPosts from "@/app/components/pages/FeaturedPosts";
 import { getAllPublishedBlogPosts, getFeaturedBlogPosts } from "@/lib/blog-posts";
-import JournalExplorer from "../components/blog/JournalExplorer";
 import Link from "next/link";
-import { BiRss } from "react-icons/bi";
+import { BiBookOpen, BiRss } from "react-icons/bi";
+import JournalArchive, { JournalFeature } from "../atlas/JournalArchive";
 
 export const metadata: Metadata = {
   title: `Journal | ${brandName}`,
@@ -23,13 +20,21 @@ export default async function Blog() {
   ]);
 
   return (
-    <main className="studio-page">
-      <section className="studio-page-heading">
-        <div><p className="mb-5 text-sm font-bold text-[#3157d9]">Journal / field notes</p><h1>Ideas in<br />working form.</h1></div>
-        <div className="studio-rail"><p className="mb-5">Notes on product craft, software systems, and the details that make interfaces easier to trust.</p><div className="flex flex-wrap items-center gap-3"><Social type="publication" /><Link href="/api/rss" className="studio-button" target="_blank" rel="noreferrer"><BiRss /> RSS feed</Link></div></div>
-      </section>
-      <FeaturedPosts posts={featuredPosts} />
-      <JournalExplorer posts={posts} />
+    <main className="atlas-page">
+      <header className="atlas-page-lead">
+        <div>
+          <p className="atlas-kicker"><BiBookOpen aria-hidden="true" /> Field notes</p>
+          <h1 className="atlas-display">Ideas in<br />working form.</h1>
+        </div>
+        <div className="atlas-page-summary">
+          <p>Notes on product craft, software systems, and the details that make interfaces easier to trust.</p>
+          <Link href="/api/rss" className="atlas-arrow-link" target="_blank" rel="noopener noreferrer">
+            Subscribe to RSS <BiRss aria-hidden="true" />
+          </Link>
+        </div>
+      </header>
+      <JournalFeature post={featuredPosts[0]} />
+      <JournalArchive posts={posts} />
     </main>
   );
 }
