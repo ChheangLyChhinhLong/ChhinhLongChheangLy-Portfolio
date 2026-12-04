@@ -9,7 +9,6 @@ import { sanityFetch } from "@/lib/sanity.client";
 import { getAllPublishedBlogPosts } from "@/lib/blog-posts";
 import type { PostType } from "@/types";
 import { brandName, siteUrl } from "../../data/site";
-import { siteConfig } from "@/lib/env";
 import { formatDate } from "../../utils/date";
 import AtlasPortableText from "../../atlas/AtlasPortableText";
 import { AtlasComments, ReadingMeter, ShareNote } from "../../atlas/ArticleTools";
@@ -63,26 +62,26 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
   if (!post) notFound();
 
-  const image = post.coverImage?.image || siteConfig.blogOgImage;
+  const image = post.coverImage?.image;
   const canonical = post.canonicalLink || `${siteUrl}/blog/${post.slug}`;
-  const authorName = post.author?.name || brandName;
+  const authorName = post.author?.name;
   const twitterHandle =
     post.author?.twitterUrl?.split("twitter.com/")[1]?.replace(/\/$/, "") || "";
 
   return {
     title: post.title,
     description: post.description,
-    publisher: authorName,
-    keywords: post.tags,
+    ...(authorName ? { publisher: authorName } : {}),
+    ...(post.tags?.length ? { keywords: post.tags } : {}),
     alternates: { canonical },
     openGraph: {
-      images: image,
+      ...(image ? { images: image } : {}),
       url: `${siteUrl}/blog/${post.slug}`,
       title: post.title,
       description: post.description,
       type: "article",
       siteName: brandName,
-      authors: authorName,
+      ...(authorName ? { authors: authorName } : {}),
       tags: post.tags,
       publishedTime: post.date || post._createdAt,
       modifiedTime: post._updatedAt || post._createdAt,
@@ -90,9 +89,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     twitter: {
       title: post.title,
       description: post.description,
-      images: image,
+      ...(image ? { images: image } : {}),
       ...(twitterHandle ? { creator: `@${twitterHandle}`, site: `@${twitterHandle}` } : {}),
-      card: "summary_large_image",
+      card: image ? "summary_large_image" : "summary",
     },
   };
 }
@@ -120,10 +119,12 @@ export default async function Post({ params }: Props) {
     "@type": "BlogPosting",
     headline: post.title,
     description: post.description,
-    image: post.coverImage?.image || siteConfig.blogOgImage,
+    ...(post.coverImage?.image ? { image: post.coverImage.image } : {}),
     datePublished: date,
     dateModified: post._updatedAt || date,
-    author: { "@type": "Person", name: post.author?.name || brandName },
+    ...(post.author?.name
+      ? { author: { "@type": "Person", name: post.author.name } }
+      : {}),
     mainEntityOfPage: `${siteUrl}/blog/${post.slug}`,
     keywords: post.tags || [],
   };
@@ -150,11 +151,10 @@ export default async function Post({ params }: Props) {
                 height={48}
                 className="h-12 w-12 rounded-full object-cover"
               />
-            ) : <span className="atlas-author-mark">{(post.author?.name || brandName).slice(0, 1)}</span>}
-            <div>
-              <p className="font-bold">{post.author?.name || brandName}</p>
-              <p className="atlas-mono text-[10px] text-[var(--atlas-muted)]">Written in Cambodia</p>
-            </div>
+            ) : null}
+            {post.author?.name ? (
+              <p className="font-bold">{post.author.name}</p>
+            ) : null}
             <ShareNote title={post.title} description={post.description} />
           </div>
           {post.coverImage?.image ? (
@@ -176,9 +176,7 @@ export default async function Post({ params }: Props) {
           <div className="atlas-article-content">
             {post.body?.length ? (
               <AtlasPortableText value={post.body} />
-            ) : (
-              <p className="text-[var(--atlas-muted)]">This note has no body content yet.</p>
-            )}
+            ) : null}
           </div>
           <aside className="atlas-article-aside">
             {headings.length ? (

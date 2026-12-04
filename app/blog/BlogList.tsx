@@ -13,11 +13,9 @@ import {
 import { HiCalendar } from "react-icons/hi";
 import EmptyState from "@/app/components/shared/EmptyState";
 import { formatDate } from "@/app/utils/date";
-import { siteConfig } from "@/lib/env";
 import type { BlogPostPreview } from "@/types";
 
 const batchSize = 3;
-const fallbackAuthor = "ChhinhLong ChheangLy";
 
 type BlogListProps = {
   initialPosts: BlogPostPreview[];
@@ -102,15 +100,17 @@ export default function BlogList({
                   className="relative block h-full min-h-[44px] overflow-hidden rounded-3xl border border-white/15 bg-white/10 p-3 shadow-[0_20px_60px_rgba(79,70,229,0.08)] backdrop-blur-md transition duration-300 ease-out hover:shadow-[0_25px_70px_rgba(79,70,229,0.16)] active:scale-[0.99] dark:border-white/10 dark:bg-black/20 lg:backdrop-blur-xl"
                 >
                   <div className="relative h-52 overflow-hidden rounded-[1.25rem] bg-zinc-200 dark:bg-zinc-800">
-                    <Image
-                      src={post.mainImage?.image || siteConfig.blogOgImage}
-                      className="object-cover transition duration-700 group-hover:scale-105"
-                      alt={post.mainImage?.alt || post.title}
-                      fill
-                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      placeholder={post.mainImage?.lqip ? "blur" : "empty"}
-                      blurDataURL={post.mainImage?.lqip || undefined}
-                    />
+                    {post.mainImage?.image ? (
+                      <Image
+                        src={post.mainImage.image}
+                        className="object-cover transition duration-700 group-hover:scale-105"
+                        alt={post.mainImage.alt || post.title}
+                        fill
+                        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        placeholder={post.mainImage.lqip ? "blur" : "empty"}
+                        blurDataURL={post.mainImage.lqip || undefined}
+                      />
+                    ) : null}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/45 to-transparent opacity-60" />
                     <span className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full border border-white/20 bg-black/20 text-xl text-white backdrop-blur-md transition duration-300 group-hover:rotate-6 lg:backdrop-blur-xl">
                       <BiRightTopArrowCircle />
@@ -118,9 +118,11 @@ export default function BlogList({
                   </div>
 
                   <div className="p-4 pb-5">
-                    <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-indigo-500 dark:text-indigo-300">
-                      {post.tags?.[0] || "Journal"}
-                    </p>
+                    {post.tags?.[0] ? (
+                      <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-indigo-500 dark:text-indigo-300">
+                        {post.tags[0]}
+                      </p>
+                    ) : null}
                     <h2 className="mb-3 text-2xl font-semibold tracking-[-0.03em]">
                       {post.title}
                     </h2>
@@ -128,9 +130,11 @@ export default function BlogList({
                       {post.description}
                     </p>
 
-                    <p className="mt-5 text-xs font-medium text-zinc-600 dark:text-zinc-300">
-                      By {post.authorName || fallbackAuthor}
-                    </p>
+                    {post.authorName ? (
+                      <p className="mt-5 text-xs font-medium text-zinc-600 dark:text-zinc-300">
+                        By {post.authorName}
+                      </p>
+                    ) : null}
                     <div className="mt-2 flex flex-wrap items-center gap-4 text-xs text-zinc-500 dark:text-zinc-400">
                       <span className="flex items-center gap-1.5">
                         <HiCalendar />

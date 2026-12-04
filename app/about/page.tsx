@@ -24,70 +24,78 @@ export default async function About() {
     sanityFetch<HeroeType[]>({ query: heroesQuery, tags: ["heroe"] }),
   ]);
   const profileImage = profile?.profileImage;
-  const resumeUrl = profile?.resumeURL || siteConfig.resumeUrl;
-  const resumeDownloadUrl = resumeUrl ? `${resumeUrl}${resumeUrl.includes("?") ? "&" : "?"}dl=${encodeURIComponent(profile?.fullName || fullName)}-resume.pdf` : "#";
+  const resumeUrl = profile?.resumeURL;
+  const resumeDownloadUrl = resumeUrl
+    ? `${resumeUrl}${resumeUrl.includes("?") ? "&" : "?"}dl=${encodeURIComponent(profile?.fullName || "resume")}-resume.pdf`
+    : undefined;
 
   return (
     <main className="atlas-page">
       <header className="atlas-page-lead">
         <div>
-          <p className="atlas-kicker">Profile / {profile?.location || "Cambodia"}</p>
-          <h1 className="atlas-display">Curious mind,<br />practical builder.</h1>
+          <p className="atlas-kicker">
+            {profile?.location ? `Profile / ${profile.location}` : "Profile"}
+          </p>
+          <h1 className="atlas-display">
+            {profile?.headline || profile?.fullName || "Profile"}
+          </h1>
         </div>
-        <p className="atlas-page-summary">
-          I&apos;m {profile?.fullName ?? fullName}. I work across product design and engineering, with a bias toward useful things that last.
-        </p>
+        {profile?.shortBio ? (
+          <p className="atlas-page-summary">{profile.shortBio}</p>
+        ) : null}
       </header>
 
-      <section className="atlas-about-layout" aria-label="Profile and biography">
-        <div className="atlas-article-body atlas-about-bio">
-          {profile?.fullBio?.length ? (
-            <AtlasPortableText value={profile.fullBio} />
-          ) : (
-            <p>Biography details will appear here once they are added to the Studio Profile.</p>
-          )}
-          {profile?.usage?.length ? (
-            <section className="mt-12" aria-labelledby="working-style-title">
-              <h2 id="working-style-title" className="atlas-display">How I work</h2>
-              <AtlasPortableText value={profile.usage} />
-            </section>
-          ) : null}
-        </div>
-        <aside className="atlas-profile-card">
-          {profileImage?.image ? (
-            <div className="atlas-profile-image">
-              <Image
-                src={profileImage.image}
-                alt={profileImage.alt || `${profile?.fullName || fullName}'s profile`}
-                fill
-                sizes="(max-width: 760px) 90vw, 340px"
-                placeholder={profileImage.lqip ? "blur" : "empty"}
-                blurDataURL={profileImage.lqip || undefined}
-                priority
-              />
-            </div>
-          ) : (
-            <div className="atlas-profile-placeholder" aria-hidden="true">CL</div>
-          )}
-          <p className="atlas-kicker mt-5">Based in {profile?.location || "Cambodia"}</p>
-          <h2 className="atlas-display mt-2 text-3xl">{profile?.fullName || fullName}</h2>
-          <div className="mt-5 flex flex-wrap gap-2">
+      {profile ? (
+        <section className="atlas-about-layout" aria-label="Profile and biography">
+          <div className="atlas-article-body atlas-about-bio">
+            {profile.fullBio?.length ? (
+              <AtlasPortableText value={profile.fullBio} />
+            ) : null}
+            {profile.usage?.length ? (
+              <section className="mt-12" aria-labelledby="working-style-title">
+                <h2 id="working-style-title" className="atlas-display">How I work</h2>
+                <AtlasPortableText value={profile.usage} />
+              </section>
+            ) : null}
+          </div>
+          <aside className="atlas-profile-card">
+            {profileImage?.image ? (
+              <div className="atlas-profile-image">
+                <Image
+                  src={profileImage.image}
+                  alt={profileImage.alt || profile.fullName || "Profile image"}
+                  fill
+                  sizes="(max-width: 760px) 90vw, 340px"
+                  placeholder={profileImage.lqip ? "blur" : "empty"}
+                  blurDataURL={profileImage.lqip || undefined}
+                  priority
+                />
+              </div>
+            ) : null}
+            {profile.location ? (
+              <p className="atlas-kicker mt-5">Based in {profile.location}</p>
+            ) : null}
+            {profile.fullName ? (
+              <h2 className="atlas-display mt-2 text-3xl">{profile.fullName}</h2>
+            ) : null}
             {resumeUrl ? (
-              <>
+              <div className="mt-5 flex flex-wrap gap-2">
                 <a href={resumeUrl} target="_blank" rel="noopener noreferrer" className="atlas-button atlas-button--citron">
                   View résumé <BiLinkExternal aria-hidden="true" />
                 </a>
                 <a href={resumeDownloadUrl} className="atlas-button atlas-button--quiet">Download</a>
-              </>
-            ) : <p className="text-sm text-[var(--atlas-muted)]">Résumé link can be added in Studio.</p>}
-          </div>
-          {profile?.email ? (
-            <a href={`mailto:${profile.email}`} className="atlas-arrow-link mt-4">
-              <BiEnvelope aria-hidden="true" /> {profile.email}
-            </a>
-          ) : null}
-        </aside>
-      </section>
+              </div>
+            ) : null}
+            {profile.email ? (
+              <a href={`mailto:${profile.email}`} className="atlas-arrow-link mt-4">
+                <BiEnvelope aria-hidden="true" /> {profile.email}
+              </a>
+            ) : null}
+          </aside>
+        </section>
+      ) : (
+        <p className="atlas-empty-state">Profile details are not published.</p>
+      )}
 
       <section className="atlas-section mt-16 border-t border-[var(--atlas-line)] pt-10" aria-labelledby="experience-title">
         <div className="atlas-section-heading">

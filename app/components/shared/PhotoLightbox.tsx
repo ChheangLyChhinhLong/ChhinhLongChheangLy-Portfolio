@@ -23,7 +23,6 @@ import {
   HiOutlineX,
 } from "react-icons/hi";
 import type { PhotoType } from "@/types";
-import { inferPhotoCategory } from "@/app/data/photos";
 
 type MotionDivProps = Omit<HTMLAttributes<HTMLDivElement>, keyof MotionProps> &
   MotionProps;
@@ -111,7 +110,7 @@ export default function PhotoLightbox({ photos }: { photos: PhotoType[] }) {
         {photos.map((photo, index) => {
           const aspectRatio = getAspectRatio(photo);
           const date = formatTakenAt(photo.takenAt);
-          const category = photo.category || inferPhotoCategory(photo.title, photo.location);
+          const category = photo.category;
 
           return (
             <MotionButton
@@ -283,9 +282,11 @@ export default function PhotoLightbox({ photos }: { photos: PhotoType[] }) {
                   </div>
                 ) : null}
                 <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-indigo-400/20 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-indigo-100">
-                    {selected.category || inferPhotoCategory(selected.title, selected.location)}
-                  </span>
+                  {selected.category ? (
+                    <span className="rounded-full bg-indigo-400/20 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-indigo-100">
+                      {selected.category}
+                    </span>
+                  ) : null}
                   {selected.description ? <p className="basis-full text-xs leading-relaxed text-white/70 sm:text-sm">{selected.description}</p> : null}
                 </div>
               </div>

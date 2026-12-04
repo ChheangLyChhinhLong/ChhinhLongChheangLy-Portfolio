@@ -591,7 +591,7 @@ select:focus-visible {
 
 .atlas-work-row {
   display: grid;
-  grid-template-columns: 58px minmax(220px, 1fr) minmax(150px, 0.52fr) auto;
+  grid-template-columns: 58px minmax(220px, 1fr) auto;
   align-items: center;
   gap: 22px;
   border-top: 1px solid var(--atlas-line);
@@ -991,6 +991,10 @@ select:focus-visible {
   margin-top: 28px;
 }
 
+.atlas-project-detail-head--text-only {
+  grid-template-columns: 1fr;
+}
+
 .atlas-project-detail-head h1 {
   margin-top: 17px;
   font-size: clamp(58px, 8vw, 108px);
@@ -1310,8 +1314,7 @@ select:focus-visible {
   .atlas-main { margin-left: 214px; padding-inline: 28px; }
   .atlas-home-hero { grid-template-columns: minmax(0, 1fr) minmax(240px, 0.75fr); padding: 40px; }
   .atlas-work-row { grid-template-columns: 46px minmax(190px, 1fr) auto; gap: 16px; }
-  .atlas-work-meta { grid-column: 2 / 3; }
-  .atlas-project-detail-head { grid-template-columns: minmax(0, 0.85fr) minmax(260px, 1.15fr); }
+  .atlas-project-detail-head:not(.atlas-project-detail-head--text-only) { grid-template-columns: minmax(0, 0.85fr) minmax(260px, 1.15fr); }
 }
 
 @media (min-width: 761px) and (max-width: 900px) {
@@ -1386,7 +1389,6 @@ select:focus-visible {
   .atlas-work-tools { grid-template-columns: 1fr; }
   .atlas-work-row { grid-template-columns: 34px 1fr auto; gap: 11px; padding: 17px 0; }
   .atlas-work-title { font-size: 23px; }
-  .atlas-work-meta { grid-column: 2 / 4; }
   .atlas-work-row > .atlas-button { min-height: 38px; width: 38px; padding: 0; overflow: hidden; font-size: 0; }
   .atlas-work-row > .atlas-button svg { min-width: 16px; font-size: 16px; }
   .atlas-journal-feature { grid-template-columns: 1fr; gap: 20px; border-radius: 4px 34px 4px 4px; padding: 25px; }

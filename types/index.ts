@@ -75,21 +75,21 @@ export type PostType = {
   description: string;
   canonicalLink?: string;
   date?: string;
-  coverImage: {
-    image: string;
-    lqip: string;
-    alt: string | null;
-  };
-  tags: string[];
-  author: {
+  coverImage?: {
+    image?: string;
+    lqip?: string;
+    alt?: string | null;
+  } | null;
+  tags?: string[];
+  author?: {
     name: string;
-    photo: {
-      image: string;
-      alt: string;
-    };
-    twitterUrl: string;
-  };
-  body: PortableTextBlock[];
+    photo?: {
+      image?: string;
+      alt?: string;
+    } | null;
+    twitterUrl?: string;
+  } | null;
+  body?: PortableTextBlock[];
   featured: boolean;
   isPublished: boolean;
 };
@@ -105,8 +105,8 @@ export type BlogPostPreview = {
     lqip: string | null;
     alt: string | null;
   };
-  tags: string[];
-  authorName: string;
+  tags?: string[];
+  authorName?: string;
   readingTime: string;
   featured: boolean;
 };

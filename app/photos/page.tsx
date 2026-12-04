@@ -28,7 +28,7 @@ export default async function Photos() {
     <main className="atlas-page">
       <header className="atlas-page-lead">
         <div>
-          <p className="atlas-kicker">Photo index / Cambodia</p>
+          <p className="atlas-kicker">Photo index</p>
           <h1 className="atlas-display">People,<br />places &amp; work.</h1>
         </div>
         <p className="atlas-page-summary">

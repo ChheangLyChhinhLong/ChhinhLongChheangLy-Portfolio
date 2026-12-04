@@ -98,7 +98,7 @@ const blogPostPreviewFields = groq`
   },
   tags,
   featured,
-  "authorName": coalesce(author->name, "ChhinhLong ChheangLy"),
+  "authorName": author->name,
   body
 `;
 

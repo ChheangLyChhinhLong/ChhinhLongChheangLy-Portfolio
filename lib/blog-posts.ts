@@ -11,8 +11,6 @@ import {
 } from "@/lib/sanity.query";
 import type { BlogPostPreview } from "@/types";
 
-const fallbackAuthor = "ChhinhLong ChheangLy";
-
 type BlogPostQueryResult = Omit<BlogPostPreview, "readingTime"> & {
   body?: PortableTextBlock[];
 };
@@ -28,7 +26,7 @@ function getReadingTime(body: PortableTextBlock[] = []) {
 function normalizePosts(posts: BlogPostQueryResult[]): BlogPostPreview[] {
   return posts.map(({ body, ...post }) => ({
     ...post,
-    authorName: post.authorName?.trim() || fallbackAuthor,
+    authorName: post.authorName?.trim() || undefined,
     readingTime: getReadingTime(body),
   }));
 }

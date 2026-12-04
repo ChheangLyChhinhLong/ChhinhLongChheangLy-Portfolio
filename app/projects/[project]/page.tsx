@@ -7,7 +7,6 @@ import type { ProjectType } from "@/types";
 import { sanityFetch } from "@/lib/sanity.client";
 import { BiArrowBack, BiLinkExternal, BiLogoGithub } from "react-icons/bi";
 import { brandName, siteUrl } from "../../data/site";
-import { siteConfig } from "@/lib/env";
 import AtlasPortableText from "../../atlas/AtlasPortableText";
 
 type Props = {
@@ -15,9 +14,6 @@ type Props = {
     project: string;
   };
 };
-
-const fallbackImage: string =
-  siteConfig.projectsOgImage;
 
 // Dynamic metadata for SEO
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -34,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     metadataBase: new URL(`${siteUrl}/projects/${project.slug}`),
     description: project.tagline,
     openGraph: {
-      images: project.coverImage?.image || fallbackImage,
+      ...(project.coverImage?.image ? { images: project.coverImage.image } : {}),
       url: `${siteUrl}/projects/${project.slug}`,
       title: project.name,
       description: project.tagline,
@@ -55,7 +51,7 @@ export default async function Project({ params }: Props) {
   return (
     <main className="atlas-page">
       <Link href="/projects" className="atlas-back-link"><BiArrowBack aria-hidden="true" /> Back to selected work</Link>
-      <header className="atlas-project-detail-head">
+      <header className={`atlas-project-detail-head${project.coverImage?.image ? "" : " atlas-project-detail-head--text-only"}`}>
         <div>
           <p className="atlas-kicker">Case study / {brandName}</p>
           <h1 className="atlas-display">{project.name}</h1>
@@ -65,7 +61,7 @@ export default async function Project({ params }: Props) {
               <a href={project.projectUrl} target="_blank" rel="noopener noreferrer" className="atlas-button atlas-button--citron">
                 Open live project <BiLinkExternal aria-hidden="true" />
               </a>
-            ) : <span className="atlas-chip">Live site coming soon</span>}
+            ) : null}
             {project.repository ? (
               <a href={project.repository} target="_blank" rel="noopener noreferrer" className="atlas-button atlas-button--quiet">
                 Source code <BiLogoGithub aria-hidden="true" />
@@ -73,25 +69,25 @@ export default async function Project({ params }: Props) {
             ) : null}
           </div>
         </div>
-        <div className="atlas-project-detail-image">
-          <Image
-            src={project.coverImage?.image || fallbackImage}
-            alt={project.coverImage?.alt || project.name}
-            fill
-            sizes="(max-width: 760px) 100vw, 55vw"
-            priority
-            placeholder={project.coverImage?.lqip ? "blur" : "empty"}
-            blurDataURL={project.coverImage?.lqip || undefined}
-          />
-        </div>
+        {project.coverImage?.image ? (
+          <div className="atlas-project-detail-image">
+            <Image
+              src={project.coverImage.image}
+              alt={project.coverImage.alt || project.name}
+              fill
+              sizes="(max-width: 760px) 100vw, 55vw"
+              priority
+              placeholder={project.coverImage.lqip ? "blur" : "empty"}
+              blurDataURL={project.coverImage.lqip || undefined}
+            />
+          </div>
+        ) : null}
       </header>
-      <article className="atlas-project-prose">
-        {project.description?.length ? (
+      {project.description?.length ? (
+        <article className="atlas-project-prose">
           <AtlasPortableText value={project.description} />
-        ) : (
-          <p className="text-[var(--atlas-muted)]">A detailed project description is on its way.</p>
-        )}
-      </article>
+        </article>
+      ) : null}
       <footer className="atlas-outro">
         <h2 className="atlas-display">Have a problem worth solving?</h2>
         <Link href="/contact" className="atlas-button atlas-button--citron">Let&apos;s talk</Link>

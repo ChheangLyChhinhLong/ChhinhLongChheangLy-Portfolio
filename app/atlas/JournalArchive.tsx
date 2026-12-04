@@ -6,7 +6,6 @@ import { useMemo, useState } from "react";
 import { BiSearch, BiX } from "react-icons/bi";
 import type { BlogPostPreview } from "@/types";
 import { formatDate } from "@/app/utils/date";
-import { siteConfig } from "@/lib/env";
 
 export default function JournalArchive({
   posts,
@@ -130,9 +129,8 @@ export function JournalFeature({ post }: { post?: BlogPostPreview }) {
     return (
       <section className="atlas-journal-feature">
         <div>
-          <p className="atlas-kicker !text-[var(--atlas-citron)]">Field note / latest</p>
-          <h2 className="atlas-display">Small ideas, made useful.</h2>
-          <p>New writing will appear here as it is published.</p>
+          <p className="atlas-kicker !text-[var(--atlas-citron)]">Field notes</p>
+          <p>No published notes are available.</p>
         </div>
       </section>
     );
@@ -141,9 +139,11 @@ export function JournalFeature({ post }: { post?: BlogPostPreview }) {
   return (
     <section className="atlas-journal-feature">
       <div>
-        <p className="atlas-kicker !text-[var(--atlas-citron)]">
-          Field note / {post.tags?.[0] ?? "latest"}
-        </p>
+        {post.tags?.[0] ? (
+          <p className="atlas-kicker !text-[var(--atlas-citron)]">
+            {post.tags[0]}
+          </p>
+        ) : null}
         <Link href={`/blog/${post.slug}`}>
           <h2 className="atlas-display transition-opacity hover:opacity-80">{post.title}</h2>
         </Link>

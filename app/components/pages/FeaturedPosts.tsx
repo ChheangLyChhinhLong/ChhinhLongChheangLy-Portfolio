@@ -7,7 +7,6 @@ import { motion, useReducedMotion } from "framer-motion";
 import { BiRightTopArrowCircle, BiSolidTime } from "react-icons/bi";
 import { HiCalendar } from "react-icons/hi";
 import { formatDate } from "@/app/utils/date";
-import { siteConfig } from "@/lib/env";
 import type { BlogPostPreview } from "@/types";
 
 type FeaturedPostsProps = {
@@ -55,15 +54,17 @@ export default function FeaturedPosts({
                 className="relative flex min-h-[7rem] gap-3 p-3"
               >
                 <div className="relative w-24 shrink-0 overflow-hidden rounded-[18px] bg-zinc-200 dark:bg-zinc-800">
-                  <Image
-                    src={post.mainImage?.image || siteConfig.blogOgImage}
-                    alt={post.mainImage?.alt || post.title}
-                    fill
-                    sizes="96px"
-                    className="object-cover transition duration-700 group-hover:scale-105"
-                    placeholder={post.mainImage?.lqip ? "blur" : "empty"}
-                    blurDataURL={post.mainImage?.lqip || undefined}
-                  />
+                  {post.mainImage?.image ? (
+                    <Image
+                      src={post.mainImage.image}
+                      alt={post.mainImage.alt || post.title}
+                      fill
+                      sizes="96px"
+                      className="object-cover transition duration-700 group-hover:scale-105"
+                      placeholder={post.mainImage.lqip ? "blur" : "empty"}
+                      blurDataURL={post.mainImage.lqip || undefined}
+                    />
+                  ) : null}
                 </div>
                 <div className="relative z-20 min-w-0 py-1">
                   <p className="mb-2 text-[0.6rem] font-bold uppercase tracking-[0.18em] text-indigo-500 dark:text-indigo-300">
@@ -135,20 +136,22 @@ export default function FeaturedPosts({
                 >
                   <div className="pointer-events-none absolute inset-0 z-20 bg-[radial-gradient(420px_circle_at_var(--glow-x,50%)_var(--glow-y,50%),rgba(129,140,248,0.22),transparent_52%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
                   <Link href={`/blog/${post.slug}`} className="absolute inset-0">
-                <Image
-                  src={post.mainImage?.image || siteConfig.blogOgImage}
-                  alt={post.mainImage?.alt || post.title}
-                  fill
-                  priority={isHero}
-                  sizes={
-                    isHero
-                      ? "(max-width: 1024px) 100vw, 58vw"
-                      : "(max-width: 1024px) 100vw, 40vw"
-                  }
-                  className="object-cover transition duration-700 ease-out group-hover:scale-[1.045]"
-                  placeholder={post.mainImage?.lqip ? "blur" : "empty"}
-                  blurDataURL={post.mainImage?.lqip || undefined}
-                />
+                {post.mainImage?.image ? (
+                  <Image
+                    src={post.mainImage.image}
+                    alt={post.mainImage.alt || post.title}
+                    fill
+                    priority={isHero}
+                    sizes={
+                      isHero
+                        ? "(max-width: 1024px) 100vw, 58vw"
+                        : "(max-width: 1024px) 100vw, 40vw"
+                    }
+                    className="object-cover transition duration-700 ease-out group-hover:scale-[1.045]"
+                    placeholder={post.mainImage.lqip ? "blur" : "empty"}
+                    blurDataURL={post.mainImage.lqip || undefined}
+                  />
+                ) : null}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/35 to-black/5" />
                 <div className="absolute inset-x-0 bottom-0 z-30 p-6 text-white sm:p-7">
                   <div className="mb-4 flex items-center justify-between gap-4">
@@ -160,9 +163,11 @@ export default function FeaturedPosts({
                     </span>
                   </div>
 
-                  <p className="mb-2 text-[0.65rem] font-bold uppercase tracking-[0.18em] text-indigo-200">
-                    {post.tags?.[0] || "Journal"}
-                  </p>
+                  {post.tags?.[0] ? (
+                    <p className="mb-2 text-[0.65rem] font-bold uppercase tracking-[0.18em] text-indigo-200">
+                      {post.tags[0]}
+                    </p>
+                  ) : null}
                   <h3
                     className={`font-semibold leading-[1.05] tracking-[-0.035em] ${
                       isHero ? "max-w-2xl text-3xl sm:text-5xl" : "text-2xl sm:text-3xl"
@@ -177,9 +182,11 @@ export default function FeaturedPosts({
                   ) : null}
 
                   <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-white/65">
-                    <span className="font-medium text-white/85">
-                      By {siteConfig.fullName}
-                    </span>
+                    {post.authorName ? (
+                      <span className="font-medium text-white/85">
+                        By {post.authorName}
+                      </span>
+                    ) : null}
                     <time
                       dateTime={post.publishedAt}
                       className="flex items-center gap-1.5"

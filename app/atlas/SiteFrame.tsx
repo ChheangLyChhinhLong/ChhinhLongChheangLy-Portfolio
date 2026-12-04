@@ -18,7 +18,7 @@ import {
   BiUser,
   BiX,
 } from "react-icons/bi";
-import { brandName, fullName } from "@/app/data/site";
+import { brandName } from "@/app/data/site";
 import { useSocialProfile } from "@/app/providers";
 import AtlasSocials from "./Socials";
 
@@ -227,7 +227,7 @@ function CommandSearch({
 export default function SiteFrame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [commandOpen, setCommandOpen] = useState(false);
-  const { email } = useSocialProfile();
+  const { email, fullName, location } = useSocialProfile();
   const closeCommand = () => setCommandOpen(false);
 
   useEffect(() => {
@@ -287,12 +287,8 @@ export default function SiteFrame({ children }: { children: React.ReactNode }) {
           })}
         </nav>
         <div className="atlas-rail-meta">
-          <div className="mb-3 flex items-center gap-2 text-[var(--atlas-citron)]">
-            <span className="atlas-kicker-dot" />
-            Available for thoughtful work
-          </div>
-          <p>{fullName}</p>
-          <p className="mt-1 atlas-mono text-[10px]">Cambodia · UTC+7</p>
+          {fullName ? <p>{fullName}</p> : null}
+          {location ? <p className="mt-1 atlas-mono text-[10px]">{location}</p> : null}
         </div>
       </aside>
 
@@ -348,9 +344,9 @@ export default function SiteFrame({ children }: { children: React.ReactNode }) {
           <footer className="atlas-footer">
             <div>
               <p className="font-bold text-[var(--atlas-ink)]">
-                {fullName} · {brandName}
+                {fullName ? `${fullName} · ${brandName}` : brandName}
               </p>
-              <p className="mt-2">Independent software maker, based in Cambodia.</p>
+              {location ? <p className="mt-2">Based in {location}.</p> : null}
               {email ? <a href={`mailto:${email}`} className="mt-2 inline-block hover:text-[var(--atlas-river)]">{email}</a> : null}
             </div>
             <div className="flex flex-col items-start gap-3 sm:items-end">

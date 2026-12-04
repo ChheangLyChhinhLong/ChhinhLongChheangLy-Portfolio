@@ -4,7 +4,6 @@ import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BiCalendar, BiChevronLeft, BiChevronRight, BiMap, BiX } from "react-icons/bi";
 import type { PhotoType } from "@/types";
-import { inferPhotoCategory, photoCategories, type PhotoCategory } from "@/app/data/photos";
 
 function aspectRatio(photo: PhotoType) {
   const ratio = photo.dimensions?.aspectRatio;
@@ -26,7 +25,7 @@ function formatDate(value?: string) {
 }
 
 export default function PhotoAtlas({ photos }: { photos: PhotoType[] }) {
-  const [category, setCategory] = useState<PhotoCategory>("All");
+  const [category, setCategory] = useState("All");
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const viewerRef = useRef<HTMLDivElement>(null);
@@ -34,12 +33,25 @@ export default function PhotoAtlas({ photos }: { photos: PhotoType[] }) {
   const touchStart = useRef<number | null>(null);
   const isOpen = activeIndex !== null;
 
+  const categories = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          photos
+            .map((photo) => photo.category)
+            .filter(
+              (item): item is NonNullable<PhotoType["category"]> => Boolean(item),
+            ),
+        ),
+      ),
+    [photos],
+  );
+  const categoryOptions = ["All", ...categories];
   const visiblePhotos = useMemo(
     () =>
       photos.filter(
         (photo) =>
-          category === "All" ||
-          (photo.category || inferPhotoCategory(photo.title, photo.location)) === category,
+          category === "All" || photo.category === category,
       ),
     [category, photos],
   );
@@ -105,7 +117,7 @@ export default function PhotoAtlas({ photos }: { photos: PhotoType[] }) {
           </p>
         </div>
         <div className="atlas-filter-row !mb-0" role="group" aria-label="Filter photos by category">
-          {photoCategories.map((item) => (
+          {categoryOptions.map((item) => (
             <button
               key={item}
               type="button"
@@ -146,9 +158,11 @@ export default function PhotoAtlas({ photos }: { photos: PhotoType[] }) {
               />
               <span className="atlas-photo-label">
                 <span className="block font-bold">{photo.title}</span>
-                <span className="mt-1 block text-[10px] text-white/75">
-                  {photo.location || photo.category || inferPhotoCategory(photo.title, photo.location)}
-                </span>
+                {photo.location || photo.category ? (
+                  <span className="mt-1 block text-[10px] text-white/75">
+                    {photo.location || photo.category}
+                  </span>
+                ) : null}
               </span>
               {photo.featured ? (
                 <span className="absolute right-2 top-2 rounded-full bg-[var(--atlas-citron)] px-2 py-1 atlas-mono text-[9px] font-bold text-[#10373c]">
@@ -240,9 +254,11 @@ export default function PhotoAtlas({ photos }: { photos: PhotoType[] }) {
                 {formatDate(selectedPhoto.takenAt) ? <time dateTime={selectedPhoto.takenAt} className="inline-flex items-center gap-1"><BiCalendar />{formatDate(selectedPhoto.takenAt)}</time> : null}
               </div>
             </div>
-            <span className="atlas-mono text-[10px] text-[var(--atlas-citron)]">
-              {selectedPhoto.category || inferPhotoCategory(selectedPhoto.title, selectedPhoto.location)}
-            </span>
+            {selectedPhoto.category ? (
+              <span className="atlas-mono text-[10px] text-[var(--atlas-citron)]">
+                {selectedPhoto.category}
+              </span>
+            ) : null}
           </div>
         </div>
       ) : null}

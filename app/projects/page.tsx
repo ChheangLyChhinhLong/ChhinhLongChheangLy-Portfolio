@@ -26,7 +26,7 @@ export default async function Project() {
           <h1 className="atlas-display">Built work,<br />not just plans.</h1>
         </div>
         <p className="atlas-page-summary">
-          Products, interfaces, backend systems, and open experiments. Search the archive or narrow it by discipline.
+          Search published projects by name or summary.
         </p>
       </header>
       <ProjectArchive projects={projects} />

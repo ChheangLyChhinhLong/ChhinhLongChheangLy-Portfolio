@@ -7,6 +7,8 @@ import type { ProfileSocialLink } from "@/lib/social-data";
 type SocialProfile = {
   links: ProfileSocialLink[];
   email: string;
+  fullName?: string;
+  location?: string;
 };
 
 const SocialProfileContext = createContext<SocialProfile>({

@@ -4,12 +4,6 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { BiArrowToRight, BiLinkExternal, BiSearch, BiX } from "react-icons/bi";
 import type { ProjectType } from "@/types";
-import {
-  getProjectCategory,
-  getProjectStack,
-  projectCategories,
-  type ProjectCategory,
-} from "@/app/components/projects/project-utils";
 
 export default function ProjectArchive({
   projects,
@@ -17,18 +11,13 @@ export default function ProjectArchive({
   projects: ProjectType[];
 }) {
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState<ProjectCategory>("All");
   const visibleProjects = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return projects.filter((project) => {
-      const matchesCategory =
-        category === "All" || getProjectCategory(project) === category;
-      const searchable =
-        `${project.name} ${project.tagline} ${JSON.stringify(project.description ?? [])}`.toLowerCase();
-      return matchesCategory && searchable.includes(needle);
-    });
-  }, [category, projects, query]);
-  const filtersActive = category !== "All" || query.length > 0;
+    return projects.filter((project) =>
+      `${project.name} ${project.tagline}`.toLowerCase().includes(needle),
+    );
+  }, [projects, query]);
+  const filtersActive = query.length > 0;
 
   return (
     <section aria-label="Project archive">
@@ -60,20 +49,6 @@ export default function ProjectArchive({
         </p>
       </div>
 
-      <div className="atlas-filter-row" role="group" aria-label="Filter projects by category">
-        {projectCategories.map((item) => (
-          <button
-            key={item}
-            type="button"
-            aria-pressed={category === item}
-            onClick={() => setCategory(item)}
-            className="atlas-filter-button"
-          >
-            {item}
-          </button>
-        ))}
-      </div>
-
       {visibleProjects.length ? (
         <div aria-live="polite">
           {visibleProjects.map((project, index) => (
@@ -90,14 +65,6 @@ export default function ProjectArchive({
                 </Link>
                 <p className="atlas-work-summary">{project.tagline}</p>
               </div>
-              <div className="atlas-work-meta">
-                <span className="atlas-chip">{getProjectCategory(project)}</span>
-                {getProjectStack(project)
-                  .slice(0, 3)
-                  .map((item) => (
-                    <span key={item} className="atlas-chip">{item}</span>
-                  ))}
-              </div>
               <Link
                 href={`/projects/${project.slug}`}
                 className="atlas-button atlas-button--quiet !min-h-10 !px-3 !text-xs"
@@ -110,17 +77,18 @@ export default function ProjectArchive({
         </div>
       ) : (
         <div className="border-y border-[var(--atlas-line)] py-14 text-center">
-          <p className="atlas-display text-3xl">No matching work.</p>
+          <p className="atlas-display text-3xl">
+            {filtersActive ? "No matching work." : "No published projects."}
+          </p>
           <p className="mt-2 text-sm text-[var(--atlas-muted)]">
-            Try a different phrase or widen the category.
+            {filtersActive
+              ? "Try a different search phrase."
+              : "Published projects will appear here."}
           </p>
           {filtersActive ? (
             <button
               type="button"
-              onClick={() => {
-                setQuery("");
-                setCategory("All");
-              }}
+              onClick={() => setQuery("")}
               className="atlas-button mt-5"
             >
               Clear filters

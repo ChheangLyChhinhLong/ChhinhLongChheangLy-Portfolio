@@ -64,10 +64,10 @@ export default async function RootLayout({
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "Person",
-    name: siteConfig.fullName,
+    ...(profile?.fullName ? { name: profile.fullName } : {}),
     url: siteConfig.siteUrl,
-    jobTitle: "Developer",
-    description: siteConfig.siteDescription,
+    ...(profile?.headline ? { jobTitle: profile.headline } : {}),
+    ...(profile?.shortBio ? { description: profile.shortBio } : {}),
     sameAs: resolvedSocialLinks.filter((link) => link.id !== "email").map((link) => link.url),
   };
 
@@ -76,7 +76,14 @@ export default async function RootLayout({
       <body
         className={`${incognito.variable} ${gitlabmono.variable} atlas-body`}
       >
-        <Providers socialProfile={{ links: socialLinks, email }}>
+        <Providers
+          socialProfile={{
+            links: socialLinks,
+            email,
+            fullName: profile?.fullName,
+            location: profile?.location,
+          }}
+        >
           <SiteFrame>{children}</SiteFrame>
         </Providers>
         <Script
