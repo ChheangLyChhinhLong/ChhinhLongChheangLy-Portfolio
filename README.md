@@ -114,7 +114,7 @@ Configure these values in Vercel Project Settings → Environment Variables:
 - `SANITY_HOOK_SECRET` to enable the `/api/revalidate` webhook
 - `SANITY_REVALIDATE_SECONDS` (optional, defaults to `3600`)
 
-The remaining `NEXT_PUBLIC_*` values are optional and have safe fallbacks. Run `npm run check` locally or inspect the GitHub Actions workflow before merging. In Sanity, configure a webhook to `https://your-domain.example/api/revalidate` with the same `SANITY_HOOK_SECRET`.
+The remaining `NEXT_PUBLIC_*` values are optional and have safe fallbacks. Run `npm run check` locally or inspect the GitHub Actions workflow before merging. In Sanity, configure a webhook to `https://your-domain.example/api/revalidate` with the same `SANITY_HOOK_SECRET`. Enable create, update, and delete triggers and include `_type` in the payload (including under both `before` and `after` if using that payload shape). The webhook invalidates cached posts, projects, photos, profile, jobs, and hero entries; author changes also invalidate posts. New content appears on the next request, not in pages that are already open.
 
 ### Important files and folders
 
